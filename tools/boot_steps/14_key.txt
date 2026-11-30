@@ -1,0 +1,1 @@
+echo 'YOUR_PUBLIC_KEY_PART_2_4' >> /data/dropbear/authorized_keys; echo K14=$?

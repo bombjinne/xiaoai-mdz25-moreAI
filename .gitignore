@@ -1,0 +1,25 @@
+# ---- 固件镜像与分区备份（体积大，且可能含设备密钥信息）----
+backup/
+*.img
+*.bin
+
+# ---- 本地运行日志 ----
+*.log
+tools/logs/
+tools/_run_steps/
+tools/restore_*.log
+
+# ---- 真实配置（含 Key / 密码），仓库只保留 .example 模板 ----
+**/native_first.env
+*.env.local
+.env
+
+# ---- 编译产物 ----
+02_EdgeTTS编译/ettsc源码/target/
+__pycache__/
+*.pyc
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+desktop.ini

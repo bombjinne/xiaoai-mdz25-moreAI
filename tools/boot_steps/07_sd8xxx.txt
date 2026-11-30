@@ -1,0 +1,1 @@
+insmod /mnt/lib/modules/4.9.61/sd8xxx.ko "drv_mode=3 cfg80211_wext=0xf cal_data_cfg=mrvl/WlanCalData_ext.conf fw_name=mrvl/sdsd8977_combo_v2.bin sta_name=wlan mac_addr=YOUR_WIFI_MAC reg_alpha2=CN drvdbg=0x80007 ps_mode=2 auto_ds=2"; echo SD8=$?

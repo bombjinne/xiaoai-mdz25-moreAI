@@ -1,0 +1,1 @@
+mkdir -p /tmp/bin; cp /mnt/usr/sbin/flash_erase /mnt/usr/sbin/nandwrite /tmp/bin/ 2>/dev/null; chmod +x /tmp/bin/flash_erase /tmp/bin/nandwrite; ls -l /tmp/bin/; echo TOOLS_COPIED=$?

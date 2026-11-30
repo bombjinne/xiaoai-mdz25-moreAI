@@ -1,0 +1,1 @@
+sync; umount /mnt 2>/dev/null; echo UMOUNT=$?; mount | grep mtdblock4 || echo MTD4_UNMOUNTED

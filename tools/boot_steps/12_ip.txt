@@ -1,0 +1,1 @@
+/mnt/sbin/ifconfig wlan0 192.168.31.49 netmask 255.255.255.0 up; ip route add default via 192.168.31.1; echo IP=$?

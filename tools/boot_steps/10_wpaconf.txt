@@ -1,0 +1,1 @@
+{ echo 'ctrl_interface=/var/run/wpa_supplicant'; echo 'update_config=1'; /mnt/usr/sbin/wpa_passphrase 'YOUR_WIFI_SSID' 'YOUR_WIFI_PASSWORD'; } > /tmp/thi.conf; echo CONF=$?

@@ -1,0 +1,1 @@
+/mnt/usr/sbin/ubiattach -m 6 -d 0 2>&1; mkdir -p /tmp/data; mount -t ubifs ubi0:data /tmp/data; echo DATA=$?

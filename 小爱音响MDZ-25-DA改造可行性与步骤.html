@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小爱音箱 MDZ-25-DA 改造指南</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#1f2430; --muted:#5b6575;
+    --line:#e3e7ee; --accent:#2563eb; --accent-soft:#eaf1ff;
+    --ok:#0f8a5f; --ok-bg:#e9f7f1; --warn:#b26a00; --warn-bg:#fff5e2;
+    --danger:#c0392b; --danger-bg:#fdeceb; --code:#0f172a; --code-ink:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px;display:grid;grid-template-columns:230px 1fr;gap:36px}
+  nav{position:sticky;top:24px;align-self:start;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:18px 16px;font-size:13px}
+  nav h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;color:var(--muted)}
+  nav a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px}
+  nav a:hover{background:var(--accent-soft);color:var(--accent)}
+  main{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:34px 40px}
+  h1{font-size:28px;margin:0 0 6px;line-height:1.3}
+  h2{font-size:20px;margin:42px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--accent-soft)}
+  h3{font-size:16px;margin:26px 0 10px;color:var(--accent)}
+  p{margin:10px 0}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  .verdict{background:linear-gradient(135deg,#eaf1ff,#f3f7ff);border:1px solid #cfe0ff;
+    border-radius:12px;padding:18px 20px;margin:20px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600}
+  .t-ok{background:var(--ok-bg);color:var(--ok)}
+  .t-warn{background:var(--warn-bg);color:var(--warn)}
+  .t-danger{background:var(--danger-bg);color:var(--danger)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f3f6fb;font-weight:600}
+  code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:13px}
+  pre{background:var(--code);color:var(--code-ink);border-radius:9px;padding:16px 18px;
+    overflow-x:auto;font:13px/1.6 Consolas,Monaco,monospace;margin:12px 0}
+  pre code{background:none;padding:0;color:inherit}
+  .note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .warn{border-left:4px solid var(--warn);background:var(--warn-bg);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .danger{border-left:4px solid var(--danger);background:var(--danger-bg);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+  .step{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0}
+  .step .h{font-weight:700;color:var(--accent);margin-bottom:6px}
+  ul,ol{padding-left:22px;margin:8px 0}
+  li{margin:4px 0}
+  .arch{background:#0f172a;color:#d6e2f0;border-radius:10px;padding:18px 20px;overflow-x:auto;
+    font:13px/1.6 Consolas,Monaco,monospace;white-space:pre}
+  .small{font-size:13px;color:var(--muted)}
+  a{color:var(--accent)}
+  hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<h3>目录</h3>
+<a href="#s0">0 · 开始之前</a>
+<a href="#s1">1 · 设备与系统事实</a>
+<a href="#s2">2 · 总体架构</a>
+<a href="#s3">3 · 准备：硬件与账号</a>
+<a href="#s4">4 · 拿到 root shell</a>
+<a href="#s5">5 · 打通 SSH</a>
+<a href="#s6">6 · 固化开机钩子</a>
+<a href="#s7">7 · 部署音箱端程序</a>
+<a href="#s8">8 · 接入大模型</a>
+<a href="#s9">9 · TTS 三条路线</a>
+<a href="#s10">10 · 语音打断</a>
+<a href="#s11">11 · 音量控制</a>
+<a href="#s12">12 · 日常运维</a>
+<a href="#s13">13 · 踩坑速查</a>
+<a href="#s14">14 · 已排除方案</a>
+<a href="#s15">15 · 参考项目</a>
+</nav>
+<main>
+
+<h1>小爱音箱 MDZ-25-DA 改造指南</h1>
+<div class="sub">设备：MDZ-25-DA / S12A / Amlogic A113X　·　目标：在保留原生语音能力的前提下接入大模型与 Web 面板</div>
+
+<div class="danger">
+<b>先读这一段。</b>本文所有操作都是对<b>你自己拥有的设备</b>做系统级改动，包含写 SPI NAND 分区、刷 rootfs、替换系统服务等动作，<b>有一定概率把设备刷成砖</b>，且会导致保修失效、原厂 OTA 失效。请先确认三件事再动手：① 设备是你自己的，愿意承担后果；② 手里有 CH340 串口线（变砖后唯一的救砖通道）；③ 已经完整备份 mtd0~mtd6 七个分区并校验过 MD5。<b>照做产生的任何损失由操作者自行负责。</b>
+</div>
+
+<div class="note">
+<b>文中出现的 IP（如 <code>192.168.31.49</code>）均为示例</b>，请替换成你自己音箱的实际地址。MAC、序列号、密钥等信息一律不写入本文，也不建议外发。
+</div>
+
+<h2 id="s0">0 · 开始之前</h2>
+
+<h3>0.1 改造后能做什么</h3>
+<div class="grid">
+  <div><b>大模型问答</b><br><span class="small">小爱答不上来的问题转给大模型（Agnes / DeepSeek / 任意 OpenAI 兼容接口），回答用音箱自己的声音念出来。</span></div>
+  <div><b>原生能力保留</b><br><span class="small">"开灯 / 调音量 / 放歌 / 定闹钟 / 问天气"仍由小米云端处理，不走大模型。</span></div>
+  <div><b>Web 配置面板</b><br><span class="small">局域网打开 <code>http://音箱IP:8080/</code>，改 Key、切 TTS、备份分区、看设备资源。</span></div>
+  <div><b>语音打断</b><br><span class="small">大模型播报中喊"闭嘴"可立即停止（需先喊一次"小爱同学"）。</span></div>
+  <div><b>开机自恢复</b><br><span class="small">所有逻辑放在可写的 <code>/data</code>，rootfs 里只固化一行钩子，重启自动挂载。</span></div>
+</div>
+
+<h3>0.2 做不到什么（先说清边界）</h3>
+<table>
+<tr><th>做不到</th><th>原因</th></tr>
+<tr><td>改唤醒词（"小爱同学"换成别的）</td><td>唤醒模型在固件与云端，本项目只 hook 唤醒之后的处理流程</td></tr>
+<tr><td>播报中不等唤醒就打断</td><td>需要本地 KWS + 独立录音通道；本机未验证到可共享的录音设备，需先喊"小爱同学"</td></tr>
+<tr><td>大模型答完后 8 秒内直接追问</td><td>设备缺 <code>vad_record.sh</code> / <code>capture_pcm</code>，连续追问不可用，需重新唤醒</td></tr>
+<tr><td>刷 system1 做 A/B 双系统</td><td>本机 system1 存在持久坏块，squashfs 无法从偏移 0 连续排布，挂载失败</td></tr>
+<tr><td>脱离小米云完全离线</td><td>唤醒、ASR、家电控制都走小米云；断网后只能靠端侧 TTS 播报，语音识别不可用</td></tr>
+</table>
+
+<h2 id="s1">1 · 设备与系统事实</h2>
+
+<h3>1.1 硬件</h3>
+<table>
+<tr><th>项目</th><th>实测值</th></tr>
+<tr><td>型号</td><td>S12A（MDZ-25-DA），Amlogic A113X，aarch64，内核 4.9.61</td></tr>
+<tr><td>存储</td><td>128MB SPI NAND（Samsung），根文件系统 squashfs 只读，<code>/data</code> 为 UBIFS 可写（约 24MB）</td></tr>
+<tr><td>内存</td><td><code>/tmp</code> 是 121MB tmpfs（掉电即失）</td></tr>
+<tr><td>调试口</td><td>板载 JST 3P，<b>115200 8N1</b>，从左到右为 <code>GND / TXD / RXD</code></td></tr>
+<tr><td>U-Boot</td><td>2015.01，提示符 <code>s12#</code>，<code>bootdelay=1</code>；有 <code>store read/write</code>、<code>imgread</code>、<code>nand</code>，<b>无</b> <code>tftp/ping/dhcp</code>（网络栈没编进去）</td></tr>
+</table>
+
+<h3>1.2 分区表</h3>
+<table>
+<tr><th>分区</th><th>名称</th><th>大小</th><th>坏块</th><th>说明</th></tr>
+<tr><td>mtd0</td><td>bootloader</td><td>2.0 MB</td><td>—</td><td>读取时有 ECC 坏页，需 <code>conv=noerror,sync</code> 补零</td></tr>
+<tr><td>mtd1</td><td>tpl</td><td>8.0 MB</td><td>0</td><td>—</td></tr>
+<tr><td>mtd2</td><td>boot0</td><td>8.25 MB</td><td>2（出厂即有）</td><td>当前使用的内核分区</td></tr>
+<tr><td>mtd3</td><td>boot1</td><td>8.0 MB</td><td>0</td><td>备用内核，出厂镜像</td></tr>
+<tr><td>mtd4</td><td>system0</td><td>32.0 MB</td><td><b>0</b></td><td><b>当前运行的 rootfs，只改这一个</b></td></tr>
+<tr><td>mtd5</td><td>system1</td><td>32.1 MB</td><td>1（相对偏移 0x20000）</td><td><span class="tag t-danger">不可用</span> 坏块导致 squashfs 挂不上</td></tr>
+<tr><td>mtd6</td><td>data</td><td>31.6 MB</td><td>1</td><td>UBIFS，自己管理坏块</td></tr>
+</table>
+
+<h3>1.3 启动槽与 rootfs 的配对关系</h3>
+<table>
+<tr><th>启动槽</th><th>内核</th><th>rootfs</th><th>说明</th></tr>
+<tr><td>boot0</td><td>mtd2</td><td>mtd4</td><td>默认启动项，本项目改造目标</td></tr>
+<tr><td>boot1</td><td>mtd3</td><td>mtd5</td><td>内核完好但 rootfs 挂不上，切过去会失联</td></tr>
+</table>
+<div class="warn">
+<b>没有自动回退。</b>U-Boot 的 <code>boot_failed</code> 换槽只在<b>非冷启动</b>（软件重启）时触发；断电冷启动读的是 NAND 里的持久 key，会一直卡在 boot1。所以切槽前必须确认串口线在手，救回方式：
+<pre><code>setenv boot_part boot0 &amp;&amp; saveenv &amp;&amp; reset</code></pre>
+</div>
+
+<h2 id="s2">2 · 总体架构</h2>
+<div class="arch">┌──────────────────────────────────────────────────────────┐
+│  浏览器（手机 / 电脑）                                     │
+│  http://音箱IP:8080/       配置：大模型 / TTS / 运维        │
+└────────────────────┬─────────────────────────────────────┘
+                     │ 局域网 HTTP
+┌────────────────────▼─────────────────────────────────────┐
+│  音箱本机 MDZ-25-DA / S12A   （逻辑全在可写的 /data）      │
+│  ├─ BusyBox httpd + CGI：配置读写、分区备份                │
+│  ├─ native_first_client.sh：原生优先 + 大模型分流         │
+│  ├─ interrupt_guard.sh：抓停止词，切断播报                │
+│  ├─ init.sh：开机挂载、拉起各服务、兜底看护               │
+│  └─ dropbear SSH（维护入口，公钥在 /data）                │
+└───────┬────────────────────────────────┬─────────────────┘
+        │ ① 大模型                        │ ② TTS 可选
+        ▼                                ▼
+  OpenAI 兼容接口                  微软 EdgeTTS
+  (Agnes/DeepSeek/…)               或小米云(原生)
+
+【语音对话链路】
+  小爱同学唤醒
+   ├─ 开灯 / 家电 / 音量 / 时间天气 → 小米云原生处理（不变）
+   └─ 开放问题 → 嘟一声 → 音箱直连大模型 → TTS 播报</div>
+
+<h3>2.1 组件分布</h3>
+<table>
+<tr><th>组件</th><th>位置</th><th>作用</th></tr>
+<tr><td><code>native_first_client.sh</code></td><td>音箱 <code>/data</code></td><td>拦截唤醒、判定走原生还是大模型、调用 TTS 播报</td></tr>
+<tr><td><code>interrupt_guard.sh</code></td><td>音箱 <code>/data</code></td><td>监听识别日志，命中停止词即停播</td></tr>
+<tr><td><code>init.sh</code></td><td>音箱 <code>/data</code></td><td>开机 bind 挂载（面板、shadow、PAM、公钥）、拉起服务</td></tr>
+<tr><td><code>log_guard.sh</code></td><td>音箱 <code>/data</code></td><td>裁剪日志防写满，顺带看护 httpd 与客户端进程</td></tr>
+<tr><td>Web 面板（<code>www/</code>）</td><td>音箱 <code>/data/www</code></td><td>纯静态 + shell CGI，无外部依赖</td></tr>
+<tr><td><code>ettsc</code></td><td>音箱 <code>/data</code></td><td>端侧 EdgeTTS 静态二进制（Rust），用于换音色</td></tr>
+<tr><td>刷机与恢复工具</td><td>电脑 <code>tools/</code></td><td>串口进 U-Boot、下步骤、传镜像、恢复 SSH</td></tr>
+</table>
+
+<h2 id="s3">3 · 准备：硬件与账号</h2>
+
+<h3>3.1 物料</h3>
+<table>
+<tr><th>类别</th><th>项目</th><th>说明</th></tr>
+<tr><td>硬件</td><td>CH340 USB-TTL</td><td>必备，也是唯一的救砖通道</td></tr>
+<tr><td>硬件</td><td>SH1.0 转 2.54mm 3P 母头线（约 20cm）</td><td>接主板调试口，不要用杜邦针硬插</td></tr>
+<tr><td>硬件</td><td>十字螺丝刀、万用表</td><td>拆后盖、确认 GND/TX/RX</td></tr>
+<tr><td>软件</td><td>Python 3、SSH 客户端</td><td>电脑侧跑 <code>tools/</code> 里的脚本</td></tr>
+<tr><td>软件</td><td>Linux 服务器或 WSL + squashfs-tools</td><td><b>重打包 rootfs 必须用 Linux</b>，Windows 会刷成砖</td></tr>
+<tr><td>账号</td><td>任意 OpenAI 兼容的大模型接口</td><td>如 Agnes（邮箱注册、有免费额度）、DeepSeek、自建网关</td></tr>
+</table>
+
+<h3>3.2 接线（务必断电操作）</h3>
+<div class="verdict">
+<b>接线时断电，接好后音箱一直通电。</b>串口只接 <code>TXD / RXD / GND</code> 三根，CH340 不供电；音箱用原装适配器。
+</div>
+<table>
+<tr><th>主板针位（左→右）</th><th>CH340</th><th>说明</th></tr>
+<tr><td>1 · GND</td><td>GND</td><td><b>必须共地</b>，否则乱码或无输出</td></tr>
+<tr><td>2 · TXD</td><td>RXD</td><td>交叉接（设备发 → 模块收）</td></tr>
+<tr><td>3 · RXD</td><td>TXD</td><td>交叉接（设备收 ← 模块发）</td></tr>
+<tr><td>5V / 3V3</td><td><b>悬空</b></td><td><span class="tag t-danger">严禁</span> 倒灌会烧主板</td></tr>
+</table>
+<div class="warn"><b>不同批次主板丝印和插座朝向不同</b>，接线前用万用表通断档确认（GND 通常与屏蔽壳或大面积铺铜相通），不要按线色猜。</div>
+
+<h3>3.3 串口排查</h3>
+<table>
+<tr><th>现象</th><th>先查</th></tr>
+<tr><td>完全无输出</td><td>TX/RX 是否接反、GND 是否共地、COM 号与波特率、音箱是否真的通电</td></tr>
+<tr><td>乱码</td><td>必须 115200 8N1 无流控</td></tr>
+<tr><td>停在 <code>S12A login:</code></td><td>已错过 <code>bootdelay=1</code> 窗口，正常运行了。断电重来，且<b>先跑脚本再上电</b></td></tr>
+<tr><td>有回显但命令无反应</td><td>设备 shell 没有作业控制，前台被别的进程占着；按 Ctrl+C 会连 PID1 一起杀，只能断电</td></tr>
+</table>
+
+<h2 id="s4">4 · 拿到 root shell</h2>
+
+<h3>4.1 为什么不能直接串口登录</h3>
+<p>串口的 root 密码是<b>每次开机现算的 DSA 签名</b>（由设备序列号与随机量派生），没有小米私钥算不出来；即使改写 <code>shadow</code> 也会被签名校验拦住。所以正确做法不是破解密码，而是用内核参数把登录流程整个跳过。</p>
+<div class="note">
+<b><code>rdinit=/bin/sh</code></b>：直接以内核首进程身份进入 BusyBox shell，不经过 initramfs 的 <code>/init</code>、不经过登录、不经过 PAM。<br>
+注意是 <code>rdinit</code> 不是 <code>init</code>——Amlogic 的 <code>/init</code> 会 <code>switch_root</code> 覆盖掉 <code>init=/bin/sh</code>，<code>rdinit</code> 的优先级更高。
+</div>
+
+<h3>4.2 U-Boot 操作要点</h3>
+<pre><code># 上电后 bootdelay=1 只有 1 秒窗口，必须提前开始发回车
+# 进到 s12# 之后，只改内存里的 bootargs：
+setenv bootargs "rootfstype=ramfs rdinit=/bin/sh console=ttyS0,115200"
+imgread kernel ${loadaddr}
+bootm ${loadaddr}</code></pre>
+<div class="warn">
+<b>不要 <code>saveenv</code>。</b>本机 <code>preboot=run storeargs</code> 每次开机会用 <code>initargs</code> 重拼 <code>bootargs</code>，只改内存即可，断电自动复原。执行 <code>saveenv</code> 反而会把临时参数固化，下次开机进不了系统。
+</div>
+
+<h3>4.3 一键脚本（推荐）</h3>
+<p><code>tools/restore_ssh.py</code> 把上面整套动作固化成 19 个步骤文件，一条命令完成"抢 U-Boot → initramfs → 挂 squashfs → 连 WiFi → 起 dropbear"：</p>
+<pre><code># 1. 先填配置（SSID / 密码 / 静态 IP / 私钥路径）
+notepad tools\wifi.conf
+
+# 2. 双击项目根目录的「一键恢复SSH.bat」，按提示断电 3 秒再上电
+#    或命令行：
+python tools\restore_ssh.py
+python tools\restore_ssh.py --port COM3 --ssid MyWiFi --psk yourpassword --ip 192.168.31.49</code></pre>
+<div class="warn">
+<b>A 方案的硬限制：</b>跑的是 initramfs，<b>小爱本体没起来</b>（无唤醒、无 TTS、无米家），且 <code>/</code> 是内存盘，重启全部消失。它只适合"接串口干活"，不能当日常形态——要日常使用必须走第 6 节刷 rootfs。
+</div>
+
+<h3>4.4 五个必踩的坑</h3>
+<table>
+<tr><th>现象</th><th>真因</th><th>解法</th></tr>
+<tr><td><code>wpa_supplicant</code> 返回 255 且零输出</td><td>initramfs 里没有 <code>/dev/urandom</code> 节点，它启动即静默退出</td><td><code>mknod /dev/urandom c 1 9</code>、<code>mknod /dev/random c 1 8</code></td></tr>
+<tr><td>公钥写进 <code>/root/.ssh/</code> 仍被拒</td><td>本机 dropbear 编译死读 <code>/etc/dropbear/authorized_keys</code></td><td>写到 <code>/etc/dropbear/authorized_keys</code>（initramfs 的 /etc 是内存盘，可写）</td></tr>
+<tr><td>长命令被截断，尾巴丢失</td><td>CH340 FIFO 小，一次性长写会丢字节</td><td>公钥按 120 字符分段 append；命令从文件读而不是走参数</td></tr>
+<tr><td><code>echo 'root:$1$xxx' &gt; /etc/shadow</code> 写成乱码</td><td>Git Bash / MSYS 展开 <code>$</code>、把 <code>/mnt/...</code> 当路径转换</td><td>用 <code>--sh-file</code> 从文件读命令，绕开参数转义</td></tr>
+<tr><td><code>dropbearkey</code> not found</td><td>它只是 applet 软链，initramfs 里没有实体</td><td>直接 <code>dropbear -R</code> 让它自建 host key</td></tr>
+</table>
+<div class="note">
+另外两条：① initramfs 缺 <code>udhcpc</code> 的 <code>default.script</code>，拿到租约但不会设 IP，需手动 <code>ifconfig wlan0 192.168.31.49 netmask 255.255.255.0 up</code> + <code>ip route add default via 192.168.31.1</code>；② BusyBox 的 <code>nc</code> <b>不支持 <code>-l</code> 监听</b>，只能设备主动连电脑，由电脑做服务端。
+</div>
+
+<h2 id="s5">5 · 打通 SSH</h2>
+
+<h3>5.1 dropbear 的启动机制</h3>
+<p><code>/etc/init.d/dropbear</code> 的启动条件是 /data 或 /tmp 里有 <code>ssh_en=1</code>，且渠道为 release。而二进制里编译死的公钥路径是 <code>/etc/dropbear/authorized_keys</code>——这个文件在只读 squashfs 里，且没有 <code>sshen</code> 启动钩子。所以：<b>只往 /data 写东西是打不开 SSH 的，必须改 rootfs</b>。</p>
+<div class="note">
+<b>注意区分</b>：<code>/etc/config/dropbear</code> 里的 <code>rsakeyfile</code> 是 <b>host key</b>（服务端身份），不是登录凭据，改它没用。
+</div>
+
+<h3>5.2 注入 sshen 钩子</h3>
+<p>在 rootfs 里放一个<b>早于 dropbear 启动</b>的 init 脚本（<code>START=45</code>，dropbear 是 <code>START=50</code>），把可写的 <code>/data/dropbear/authorized_keys</code> bind 到只读的 <code>/etc/dropbear/authorized_keys</code> 上：</p>
+<pre><code>#!/bin/sh
+# /etc/init.d/sshen
+mkdir -p /data/dropbear 2&gt;/dev/null
+chmod 700 /data/dropbear 2&gt;/dev/null
+[ -s /data/dropbear/authorized_keys ] || printf '%s\n' "$KEY" &gt; /data/dropbear/authorized_keys
+mount --bind /data/dropbear/authorized_keys /etc/dropbear/authorized_keys
+echo 1 &gt; /tmp/ssh_en</code></pre>
+<pre><code>chmod 755 etc/init.d/sshen
+ln -sf ../init.d/sshen etc/rc.d/S45sshen</code></pre>
+<p>这样换 rootfs 也不用重新灌公钥——只要 <code>/data/dropbear/authorized_keys</code> 还在，登录就一直有效。</p>
+
+<h3>5.3 两种方案对比</h3>
+<table>
+<tr><th></th><th>A · 一键恢复（initramfs）</th><th>B · 改 system0</th></tr>
+<tr><td>写 NAND</td><td>不写，只改内存参数</td><td>写 mtd4 一次</td></tr>
+<tr><td>风险</td><td>≈0，断电即复原</td><td>写坏不起，需切槽或回写备份</td></tr>
+<tr><td>小爱功能</td><td><b>全部不可用</b></td><td>正常</td></tr>
+<tr><td>重启后</td><td>消失，需再接串口</td><td>永久保留，纯网络即可</td></tr>
+<tr><td>适用</td><td>调试、扒数据、救砖</td><td>长期改造形态</td></tr>
+</table>
+
+<h2 id="s6">6 · 固化开机钩子</h2>
+
+<div class="verdict">
+核心思路：<b>rootfs 里只固化一行钩子，所有逻辑放可写的 <code>/data</code></b>。这样以后改功能只需 scp，不用再刷机。
+</div>
+
+<h3>6.1 钩子内容</h3>
+<pre><code># /etc/rc.local 末尾追加（本机 init.d/done 里有 [ -f /etc/rc.local ] &amp;&amp; sh /etc/rc.local）
+[ -f "/data/init.sh" ] &amp;&amp; sh /data/init.sh &gt;/dev/null 2&gt;&amp;1 &amp;</code></pre>
+<p><code>/etc/rc.local</code> 在只读 squashfs 上，直接 <code>echo &gt;&gt;</code> 会报 <code>Read-only file system</code>，必须解包重打包。</p>
+
+<h3>6.2 镜像必须在 Linux 上重打包</h3>
+<p>Windows 下的 <code>mksquashfs</code> 有三个硬伤，任何一个都足以刷出砖头：</p>
+<table>
+<tr><th>问题</th><th>Windows 实测</th><th>Linux</th></tr>
+<tr><td>权限位</td><td>755 被写成 644（<code>bin/busybox</code>、<code>sbin/init</code>），系统起不来</td><td>原生保留</td></tr>
+<tr><td>软链</td><td>造不出 squashfs 认的软链格式，全部退化成普通文件</td><td><code>ln -s</code> 正常</td></tr>
+<tr><td>设备节点</td><td><code>dev/console</code> 建不出来</td><td><code>mknod</code> 正常</td></tr>
+</table>
+<pre><code>unsquashfs -d system0_root system0.img
+# 注入 /etc/rc.local 钩子（以及第 5 节的 sshen）
+mksquashfs system0_root system0_new.img -comp xz -b 131072 -no-xattrs -all-root -noappend
+# 补齐到 32MB（33554432 字节），少一个字节都可能刷坏
+dd if=system0_new.img of=system0_padded.img bs=33554432 conv=sync count=1
+md5sum system0_padded.img</code></pre>
+<div class="note">
+<b>往返校验建议</b>：重新解包比对文件数、软链数、权限位、关键文件 MD5；本机实测 1256 个文件 MD5 全等、632 个软链数量一致、权限差异 0。
+</div>
+
+<h3>6.3 写分区：只能 flash_erase + nandwrite</h3>
+<pre><code># 设备号从 sysfs 读，绝不手写
+DEV=$(cat /sys/class/mtd/mtd4/dev)        # 例如 90:8
+mknod /dev/ns0 c ${DEV%:*} ${DEV#*:}
+flash_erase /dev/ns0 0 0
+nandwrite -p /dev/ns0 /tmp/system0_padded.img
+sync</code></pre>
+<div class="danger">
+<b>不要用 <code>dd</code> 写 <code>/dev/mtdblockN</code>。</b>mtdblock 是从偏移 0 起的 1:1 映射，直接对 NAND 编程，<b>既不擦除也不跳坏块</b>，遇到第一个坏块就报 <code>I/O error</code>，后面数据全部落空。
+</div>
+<div class="warn">
+<b>设备号公式：</b>MTD 字符设备每个分区占 <b>2 个 minor</b>（数据 + OOB），所以 <code>mtdN = 90:(2N)</code>。写成 <code>90:N</code> 会指到别的分区——本机曾因此把 boot0 当成 mtd4 擦掉（8.4MB + 2 个坏块就是 boot0 的特征，不是 32MB 的 system0）。
+</div>
+
+<h3>6.4 刷机红线</h3>
+<ol>
+<li>设备号永远从 <code>/sys/class/mtd/mtdN/dev</code> 读，别手写。</li>
+<li>动任何分区前先确认：<code>cat /sys/class/mtd/mtdN/name</code> 与 <code>size</code>，尺寸对不上就是选错了。</li>
+<li>写 NAND 只能 <code>flash_erase</code> + <code>nandwrite</code>，<code>dd</code> 到 mtdblock 必坏。</li>
+<li>镜像只能在 Linux 上重打包。</li>
+<li><b>刷 rootfs 时不要依赖旧 rootfs 上的程序</b>——dropbear 就装在 rootfs 里，擦完立刻失效、SSH 会断。必须先把工具和镜像放进内存 <code>/tmp</code>，让写盘脱离 SSH 独立跑完。</li>
+<li>全程不断电，写完 <code>sync</code> 再 <code>reboot</code>。</li>
+</ol>
+
+<h2 id="s7">7 · 部署音箱端程序</h2>
+
+<h3>7.1 目录结构</h3>
+<pre><code>03_音箱端文件/
+├─ 部署.sh                    一键上传 + 权限 + 语法检查
+├─ data/                       → /data
+│   ├─ init.sh                 开机挂载与拉起（核心）
+│   ├─ log_guard.sh            日志裁剪 + 进程看护
+│   ├─ memory.sh               对话记录归档
+│   ├─ interrupt_guard.sh      语音打断
+│   ├─ boot_fix.sh             面板与启动修补
+│   └─ ettsc                   端侧 EdgeTTS 二进制
+├─ www/                        → /data/www
+│   ├─ index.html
+│   ├─ assets/ (style.css, app.js)
+│   └─ cgi-bin/ (api_*.sh, common.sh)
+└─ 大模型客户端/
+    ├─ native_first_client.sh  → /data/
+    ├─ native_first.env.example 配置模板
+    ├─ 提示词-家庭助手.txt
+    └─ rc.local                钩子参考</code></pre>
+
+<h3>7.2 部署</h3>
+<pre><code># 在项目根目录执行（默认走 192.168.31.49，可覆盖）
+bash 03_音箱端文件/部署.sh
+XIAOAI_IP=192.168.31.48 bash 03_音箱端文件/部署.sh</code></pre>
+<p>脚本会依次：检查设备在线 → 上传面板与脚本 → 设置可执行权限 → <code>sh -n</code> 语法自检 → 重启 httpd 并自检。</p>
+<div class="note">
+<b>scp 必须加 <code>-O</code></b>：本机 dropbear 不支持 sftp，走 legacy 协议才通。
+</div>
+
+<h3>7.3 init.sh 干什么</h3>
+<ol>
+<li>等 <code>/data</code> 与 procd 就绪，再开始挂载（开机早期 rc.local 可能比 storage 更早）。</li>
+<li>把 <code>/www</code> bind 到 <code>/data/www</code>（面板换版本不用刷机）。</li>
+<li>准备 shadow 并 bind 到 <code>/etc/shadow</code>（可选设置 root 密码）。</li>
+<li>用 <code>pam_unix.so</code> 顶掉小米私有的 <code>libmico-pam.so</code>（只改配置无效，必须换 <code>.so</code> 本体）。</li>
+<li>bind SSH 公钥、启动 httpd、拉起大模型客户端。</li>
+<li>启动日志/进程看护循环（每 10 分钟一次，顺带拉起 httpd 与客户端）。</li>
+</ol>
+<div class="warn">
+<b>密码用哈希，不存明文。</b><code>init.sh</code> 里的 <code>ROOT_HASH</code> 是 SHA-512 crypt 哈希，由明文经 <code>openssl passwd -6</code> 生成后填入。换密码就换这一行，不要在脚本里写明文。
+</div>
+
+<h3>7.4 开机后的执行链</h3>
+<pre><code>/etc/rc.local
+  → sh /data/init.sh
+      → 挂 /www、shadow、PAM、公钥
+      → 起 httpd（8080）
+      → 拉起 native_first_client.sh
+      → 起 log_guard 循环（10 分钟一轮）</code></pre>
+<p>验证：<code>ps</code> 里应能看到 <code>sh /data/init.sh</code>（短暂存在）、<code>sh /data/native_first_client.sh</code>、<code>busybox httpd</code>。</p>
+
+<h2 id="s8">8 · 接入大模型</h2>
+
+<h3>8.1 配置</h3>
+<p>音箱侧 <code>/data/native_first.env</code>，网页面板替你生成，核心就这几项：</p>
+<pre><code>LLM_PIPELINE=native
+LLM_API_BASE=https://api.agnes-ai.cn/v1     # 任意 OpenAI 兼容地址
+LLM_API_KEY=sk-你的Key
+LLM_MODEL=agnes-3.0-flash
+LLM_THINKING=disabled
+LLM_SYSTEM_PROMPT=（单行提示词，见 8.3）
+TTS_FALLBACK_NATIVE=1</code></pre>
+<div class="note">
+三项 <code>LLM_API_BASE / LLM_API_KEY / LLM_MODEL</code> 是高级覆盖项，<b>非空时优先于默认后端</b>，所以换供应商只改这三行，不动系统。网页里填的也是标准 OpenAI 三件套，DeepSeek、GLM、自建网关同理。
+</div>
+
+<h3>8.2 关闭思考模式</h3>
+<div class="warn">
+<b>对 agnes 这类模型，<code>thinking.type=disabled</code> 无效</b>（仍会输出 <code>reasoning_content</code>，表现为等很久才开口）。正确写法是：
+<pre><code>{"model":"agnes-3.0-flash","messages":[...],"stream":true,
+ "chat_template_kwargs":{"enable_thinking":false}}</code></pre>
+实测该写法 <code>reasoning_content</code> 出现次数为 0；用 <code>thinking.type=disabled</code> 仍会出现。
+</div>
+
+<h3>8.3 提示词</h3>
+<p>走环境变量 <code>LLM_SYSTEM_PROMPT</code>，客户端构造 messages 时作为 system 消息，<b>不需要改代码</b>。默认预置一份"家庭助手"人设：</p>
+<ul>
+<li><b>说话方式</b>：简单口语、完整句子、适合朗读、一般两三句、不用 Markdown / 列表 / 符号。</li>
+<li><b>陪伴学习</b>：用比方启发思考、多问"你觉得呢"、夸努力不夸天赋、循序渐进。</li>
+<li><b>安全</b>：危险或成人话题温和拒绝并建议告诉家长；不引导孩子透露姓名地址学校电话。</li>
+</ul>
+<div class="warn">
+<b>提示词必须是单行。</b>env 是逐行 key=value 结构，值里带换行会被截断，只存下第一行。网页端已做处理（多行值用空格并成一行再入库），手工编辑时也请遵守。
+</div>
+
+<h3>8.4 路由三档</h3>
+<table>
+<tr><th>档位</th><th>行为</th><th>写入的变量</th></tr>
+<tr><td><b>智能分流</b>（默认）</td><td>小爱能答的走小爱；答不上来或命中点名词时转大模型</td><td><code>AIVS_GUARD_ENABLED=1</code>、<code>AIVS_EARLY_GUARD_ENABLED=1</code>、<code>DIRECT_LLM_QUERY_PATTERNS=&lt;点名词&gt;</code></td></tr>
+<tr><td><b>只走小爱</b></td><td>一律原生回答，答不上来也不调大模型</td><td>上述两项置 0，点名词设为永不匹配的哨兵值</td></tr>
+<tr><td><b>点名才转</b></td><td>小爱答不上来也不自动转，只有说点名词才转</td><td>两项置 0，<code>DIRECT_LLM_QUERY_PATTERNS=&lt;点名词&gt;</code></td></tr>
+</table>
+<p class="small">点名词用 <code>|</code> 分隔多个正则。为什么要写哨兵值而不是留空：客户端用 <code>${VAR:-默认}</code> 读配置，空值会被当成"未设置"而退回默认值。</p>
+
+<h3>8.5 为什么设备指令不能交给大模型</h3>
+<p>大模型无法真正控制设备，把"打开客厅""调低音量"丢给它只会得到"我无法控制您的物理设备"。所以客户端在路由阶段就按<b>意图</b>分流：</p>
+<table>
+<tr><th>输入特征</th><th>路由</th></tr>
+<tr><td>打开/关闭 + 设备、房间名</td><td>原生</td></tr>
+<tr><td>音量 / 静音 / 播放控制</td><td>原生</td></tr>
+<tr><td>几点了/天气/闹钟/提醒</td><td>原生</td></tr>
+<tr><td>知识问答、讲故事、闲聊</td><td>大模型</td></tr>
+</table>
+
+<h3>8.6 在 system0 上的三处适配</h3>
+<p>客户端原本为 system1 场景编写，在 system0（mtdblock4）上有三处写死的限制必须放开：</p>
+<table>
+<tr><th>位置</th><th>原逻辑</th><th>改为</th></tr>
+<tr><td>hook 的 think 事件转发</td><td>仅 <code>root_dev = /dev/mtdblock5</code> 才写 FIFO</td><td>mtdblock4/5 都转发</td></tr>
+<tr><td>原生结果源</td><td><code>is_system1_root</code> 才用 aivs 日志</td><td>system0 也用 aivs（<code>nlp_result_get</code> 在 system0 恒返回空数组）</td></tr>
+<tr><td>原生等待时长</td><td>system0 等 12 秒</td><td>8 秒，兼顾成功率与响应速度</td></tr>
+</table>
+<div class="note">
+<b>系统0 的结果源事实：</b><code>ubus call mibrain nlp_result_get</code> 稳定返回 <code>"result": [ ]</code>。真正有数据的是 <code>/tmp/mico_aivs_lab/instruction.log</code>，里面有 <code>RecognizeResult(is_final)</code>、<code>Speak</code>、<code>StartAnswer</code>。
+</div>
+
+<h2 id="s9">9 · TTS 三条路线</h2>
+<table>
+<tr><th>路线</th><th>跑在哪</th><th>音色</th><th>额外要求</th></tr>
+<tr><td><b>① 小爱原生</b><br><code>mibrain text_to_speech</code></td><td>音箱发指令，小米云端合成</td><td>小爱原来的声音</td><td>需联网；断网会播"网络服务遇到问题"</td></tr>
+<tr><td><b>② 端侧 ettsc</b></td><td>音箱本地二进制，连微软 EdgeTTS</td><td>云健 / 晓晓等，可换</td><td>需交叉编译一次；用 Sec-MS-GEC v2</td></tr>
+<tr><td><b>③ 服务端 FastAPI</b></td><td>电脑或 NAS 上的 Python 服务</td><td>EdgeTTS，可换</td><td>需要一台常驻主机</td></tr>
+</table>
+<p>原生 TTS 的调用格式（已在客户端内使用）：</p>
+<pre><code>ubus -t 8 call mibrain text_to_speech \
+  "{\"text\":\"你好，我是小爱\",\"caller\":\"native_first\",\"vendor\":\"\",\"codec\":\"mp3\",\"volume\":100,\"save\":0,\"play\":1}"</code></pre>
+<p>常用 EdgeTTS 音色（仅档 ②③）：<code>zh-CN-YunjianNeural</code>（男，默认）、<code>zh-CN-XiaoxiaoNeural</code>（女）、<code>zh-CN-YunxiNeural</code>、<code>zh-CN-XiaoyiNeural</code>。</p>
+<div class="warn">
+<b>GEC 版本必须匹配。</b>新版 ettsc 用 Sec-MS-GEC <b>v2</b>，旧二进制是 v1。升级后若报 403，要同时换二进制并把 <code>DEVICE_TTS_GEC_VERSION</code> 设为 <code>2-143.0.3650.75</code>。
+</div>
+<div class="note">
+<b>选完记得点保存。</b>网页上切换档位只是改了输入框，必须点"保存配置"才会写进 <code>native_first.env</code> 并重启客户端——不然看起来选了"端侧"，实际仍在用原来的档。
+</div>
+
+<h2 id="s10">10 · 语音打断</h2>
+<p>官方不支持播报中途语音打断。但播报时喊"小爱同学，闭嘴"会产生<b>一条新的原生 dialog</b>，其识别文本会写进 AIVS 日志——据此做一个日志监听守卫，<b>零编译、不引入新录音通道</b>，代价是必须先喊一次唤醒词。</p>
+<pre><code>大模型正在播报
+   ↓ 用户喊「小爱同学，闭嘴」
+原生链路产生新 dialog → 识别文本写入日志（可能是中文，也可能是 \uXXXX 转义）
+   ↓ interrupt_guard.sh（tail 日志，毫秒级）
+命中停止词 且 当前确实在播报（busy 标记 / aplay 进程）
+   ↓ 停止组合拳
+① kill aplay / dirac_aplay（端侧 TTS）
+② ubus mediaplayer player_play_operation '{"action":"stop"}'
+③ 清 busy 标记并写审计日志（2 秒去抖）</code></pre>
+
+<h3>10.1 配置项</h3>
+<table>
+<tr><th>变量</th><th>默认</th><th>说明</th></tr>
+<tr><td><code>INTERRUPT_ENABLED</code></td><td>1</td><td>1 开启、0 关闭</td></tr>
+<tr><td><code>INTERRUPT_KEYWORDS</code></td><td>闭嘴|别说了|停止|…</td><td>明文停止词，<code>|</code> 分隔</td></tr>
+<tr><td><code>INTERRUPT_KEYWORDS_U</code></td><td>自动生成</td><td>同一批词的 <code>\uXXXX</code> 形式，双重匹配（日志里中文常被转义）</td></tr>
+<tr><td><code>INTERRUPT_LOG</code></td><td>留空</td><td>识别文本所在日志；留空则自动探测</td></tr>
+<tr><td><code>INTERRUPT_BUSY_FILE</code></td><td>/data/.llm_busy</td><td>判定"正在播报"，避免误停原生对话</td></tr>
+<tr><td><code>INTERRUPT_DEBUG</code></td><td>0</td><td>1 时把命中/忽略写进 <code>/data/interrupt_guard.log</code></td></tr>
+</table>
+
+<h3>10.2 部署</h3>
+<pre><code>scp -O -i &lt;key&gt; 03_音箱端文件/data/interrupt_guard.sh root@音箱IP:/data/
+ssh -i &lt;key&gt; root@音箱IP 'chmod +x /data/interrupt_guard.sh'
+sh /data/interrupt_guard.sh selftest     # 自测匹配逻辑
+/data/interrupt_guard.sh start
+/data/interrupt_guard.sh status</code></pre>
+<div class="warn">
+<b>上线前必须实机调三处：</b>① <code>INTERRUPT_LOG</code> 要指向真的会写识别文本的日志——先手动喊一句、<code>tail -f</code> 找到那一行；② busy 标记需客户端确实在播报时创建，否则退回"有没有 aplay 进程"判断；③ 停止组合拳随 TTS 档位不同。建议开 <code>INTERRUPT_DEBUG=1</code> 实测一轮：播报中喊停止词应立刻停，喊"开灯"不应误伤。
+</div>
+
+<h2 id="s11">11 · 音量控制：两套完全独立的体系</h2>
+<div class="verdict">
+<b>网页与 App 的音量只走 <code>ubus player_set_volume</code>，永远不要碰 <code>amixer Master</code>。</b>
+</div>
+<table>
+<tr><th>通道</th><th>控制方式</th><th>范围</th><th>谁在用</th></tr>
+<tr><td>Master（硬件 DAC 增益）</td><td><code>amixer -c 0 sset Master</code></td><td>0-224，38 ≈ -81dB 近乎静音，182 = -9dB 正常</td><td><b>谁都不该动</b>，固定 182</td></tr>
+<tr><td>mysoftvol / notifyvol</td><td><code>ubus call mediaplayer player_set_volume</code></td><td>软件音量 0-255</td><td>手机 App 与网页都走这套</td></tr>
+</table>
+<div class="warn">
+<b>两套是相乘关系。</b>曾把网页滑块接到 <code>amixer Master</code>，一拖就把硬件增益压到 -86dB，此时 App 调到 100% 也毫无声音——因为硬件层已经被卡死。
+</div>
+<p>实测映射（App 刻度 → 内部值）：</p>
+<table>
+<tr><th>App 刻度</th><td>5</td><td>10</td><td>15</td><td>20</td><td>25</td><td>30</td><td>50</td><td>80</td><td>100</td></tr>
+<tr><th>内部值</th><td>40</td><td>80</td><td>100</td><td>110</td><td>120</td><td>140</td><td>175</td><td>225</td><td>255</td></tr>
+</table>
+<div class="note">
+<b>两个衍生问题：</b>① 反查映射错位会导致"拖到某值后自动跳回"——必须按上表重建，且<b>设完等 0.35 秒再回读真实值</b>返回给前端；② 固件会把音量量化到档位（请求 12% 会落到 10%），所以接口先吸附到最近档位再下发，滑块 <code>step="5"</code>。
+</div>
+
+<h2 id="s12">12 · 日常运维</h2>
+
+<h3>12.1 改文件不用再刷机</h3>
+<table>
+<tr><th>改什么</th><th>怎么做</th></tr>
+<tr><td><code>/data</code> 下的脚本、env、面板</td><td>直接 scp / ssh 改，立即生效；<b>重启后 rc.local 自动恢复挂载</b></td></tr>
+<tr><td>大模型客户端</td><td>改完重启该进程；开机由 <code>init.sh</code> 拉起</td></tr>
+<tr><td>rootfs 内容（<code>/etc/rc.local</code>、<code>/etc/init.d</code>）</td><td>只读 squashfs，<b>必须重新打包 + 串口刷机</b></td></tr>
+</table>
+<pre><code>ssh -i &lt;key&gt; -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa root@192.168.31.49
+scp -O -i &lt;key&gt; 本地文件 root@192.168.31.49:/data/</code></pre>
+
+<h3>12.2 重启后会怎样</h3>
+<table>
+<tr><th>项目</th><th>状态</th></tr>
+<tr><td><code>/data</code> 里的所有文件</td><td><span class="tag t-ok">不丢</span>（UBIFS 持久）</td></tr>
+<tr><td>SSH 公钥登录</td><td><span class="tag t-ok">正常</span>（rootfs 内已固化 sshen）</td></tr>
+<tr><td>Web 面板、shadow、PAM</td><td><span class="tag t-ok">自动恢复</span>（init.sh 重新 bind）</td></tr>
+<tr><td>大模型客户端</td><td><span class="tag t-ok">自动启动</span>（init.sh 拉起 + 看护每 10 分钟兜一次）</td></tr>
+<tr><td><code>/tmp</code> 下的队列、标记、日志</td><td><span class="tag t-loss">清空</span>（tmpfs），属正常</td></tr>
+</table>
+<div class="warn">
+<b>客户端"装聋"先查 busy 标记。</b><code>/tmp/native_first_busy</code> 是"正在处理，忽略新唤醒"的标记，客户端被 kill 时不会清它。现在启动时会清理超过 120 秒的残留，hook 判断也带同样超时；若还异常，直接 <code>rm -f /tmp/native_first_busy</code>。
+</div>
+
+<h3>12.3 日志位置</h3>
+<table>
+<tr><th>日志</th><th>内容</th></tr>
+<tr><td><code>/tmp/native_first_client.log</code></td><td>唤醒、路由、大模型请求、TTS（排查首选）</td></tr>
+<tr><td><code>/data/init.log</code></td><td>开机挂载与启动过程</td></tr>
+<tr><td><code>/tmp/native_first_llm_diag</code></td><td>最近一次大模型请求的 curl 诊断与耗时</td></tr>
+<tr><td><code>/data/interrupt_guard.log</code></td><td>打断守卫命中记录（需 <code>INTERRUPT_DEBUG=1</code>）</td></tr>
+<tr><td><code>/data/chat_history.log</code></td><td>对话归档（问答成对，面板"对话记录"读它）</td></tr>
+</table>
+<p class="small"><code>/tmp</code> 是 121MB 内存盘、<code>/data</code> 只有约 16MB 可用，所以 <code>log_guard.sh</code> 会定期裁剪（<code>/tmp/*.log</code> 1MB、<code>/data/*.log</code> 512KB、<code>instruction.log</code> 4MB），由 init.sh 每 10 分钟跑一次。</p>
+
+<h3>12.4 备份与恢复</h3>
+<div class="warn">
+<b><code>/data</code> 只剩约 16MB，而 system0/system1 各 32MB</b>，往设备里备份必定写爆。推荐<b>直接下载到电脑</b>：面板"分区备份"页可把任意分区流式发给浏览器。
+</div>
+<table>
+<tr><th>方式</th><th>落盘</th><th>适用</th></tr>
+<tr><td>下载到电脑（推荐）</td><td>不落盘，直接从 <code>/dev/mtdN</code> 流式传输</td><td>任意分区，含 32MB</td></tr>
+<tr><td>备份到 <code>/data/backup</code></td><td>设备内</td><td>只有小分区且空间够时</td></tr>
+</table>
+<div class="note">
+两个细节：① 不是所有 <code>/dev/mtdN</code> 都存在（mtd0 就没有），脚本按 <code>90:(2N)</code> 现建；② mtd0 有 ECC 坏页，直接 <code>dd</code> 会中途报错并<b>静默截断</b>，必须用 <code>conv=noerror,sync</code> 补零，文件长度才与分区一致。
+</div>
+<p><b>恢复的四道闸门</b>（已写进 CGI）：① 必须输入目标分区名二次确认；② 只允许 boot0/boot1/system0/system1，禁止 data；③ <b>严禁写当前正在运行的根分区</b>；④ SHA256 校验失败直接拒绝。流程是"写备用分区 → 切过去验证 → 成功才算完成"，中途不能断电。</p>
+
+<h3>12.5 system1 为什么不能当安全网</h3>
+<p>system1 的第 2 个擦除块（相对偏移 <code>0x20000</code>）已进入 NAND 坏块表。标记之后 <code>/dev/mtdblock5</code> 读这个块会<b>整块跳过</b>，读出长度从 <code>0x2020000</code> 变成 <code>0x2000000</code>——后面所有数据整体前移 128KB，而 squashfs 要求从偏移 0 连续排布，所以 <code>mount</code> 报 <code>Invalid argument</code>。</p>
+<div class="danger">
+<b>这意味着"system0 坏了自动切 system1"这张网现在没有。</b>唯一兜底是串口 + 完好的 boot0 内核（mtd2 零坏块）进 initramfs，把备份写回 mtd4。
+</div>
+
+<h2 id="s13">13 · 踩坑速查</h2>
+<table>
+<tr><th>现象</th><th>真因</th><th>修复</th></tr>
+<tr><td>调音量没声 / App 调到 100% 也没声</td><td>动过 <code>amixer Master</code>，硬件增益被压死；两套音量是相乘关系</td><td>Master 固定回 182，只走 <code>player_set_volume</code></td></tr>
+<tr><td>音量拖到某值后自动跳回</td><td>反查映射错位；固件把音量量化到档位</td><td>按实测表重建映射、吸附到档位、等 0.35s 再回读</td></tr>
+<tr><td>大模型不答，日志 <code>transport=3</code> / <code>Illegal characters found in URL</code></td><td>env 被写成 CRLF，变量尾部带 <code>\r</code>，URL 变成 <code>...v1␍/chat/completions</code></td><td><code>tr -cd '\r' &lt; env | wc -c</code> 必须为 0；上传前统一转 LF</td></tr>
+<tr><td>喊"小爱同学"完全没反应</td><td><code>/tmp/native_first_busy</code> 残留，所有唤醒被当 BUSY 丢弃</td><td>启动清理 + 120s 超时；紧急时 <code>rm -f</code></td></tr>
+<tr><td>大模型等很久才开口</td><td>思考模式没关，输出 <code>reasoning_content</code></td><td><code>chat_template_kwargs.enable_thinking=false</code></td></tr>
+<tr><td>提示词保存后刷新丢失</td><td>值含换行，被按行存储截断</td><td>多行值用空格并成单行（<code>decode_flat</code>）</td></tr>
+<tr><td>改了 app.js / style.css 页面没变</td><td>浏览器缓存</td><td>引用上加版本号 <code>?v=日期</code></td></tr>
+<tr><td>大模型回答前没有提示音</td><td>内置 <code>route_beep</code> 只在端侧 TTS 档触发</td><td>用 <code>aplay</code> 直接播内置 PCM，且必须播完整 0.75 秒（只播前 0.3s 明显偏轻）</td></tr>
+<tr><td>"继续播放"无效</td><td><code>player_play_operation</code> 没有 resume 动作，返回 0 但状态不变</td><td>改用 <code>action=play</code></td></tr>
+<tr><td>对话记录只有问没有答</td><td>归档只取了 ASR 文本，没取播报文本</td><td>从 <code>SpeechSynthesizer/Speak</code> 的 <code>payload.text</code> 取回答</td></tr>
+<tr><td>点"查看日志"报格式异常</td><td>日志含控制字符，破坏 JSON</td><td>统一走 <code>json_escape</code></td></tr>
+<tr><td>密码登录无效</td><td><code>/etc/pam.d/common-auth</code> 首条是小米私有 <code>libmico-pam.so</code>，<code>/etc/shadow</code> 从没被读过</td><td>用 bind 把 <code>pam_unix.so</code> 顶到那个位置（只改配置无效，必须换 <code>.so</code>）</td></tr>
+<tr><td>分区大小显示 0 B</td><td><code>/proc/mtd</code> 第 4 列是名字不是大小</td><td>读 <code>/sys/class/mtd/mtdN/size</code></td></tr>
+<tr><td>备份页一直"检测中"</td><td>BusyBox 的 <code>ls</code> 不支持 <code>--time-style</code>，报错文本被当成数据行</td><td>改用 <code>wc -c</code> + 基本字段拼 JSON</td></tr>
+<tr><td>日志把 <code>/data</code> 写满</td><td><code>/data</code> 只有约 16MB</td><td><code>log_guard.sh</code> 定期裁剪，init.sh 每 10 分钟跑</td></tr>
+<tr><td>刷完 system0 起不来</td><td>权限位 / 软链丢失（Windows 打包），或写错分区</td><td>Linux 重打包；确认 <code>mtd4 = 90:8</code>；串口回写备份</td></tr>
+</table>
+
+<h2 id="s14">14 · 已排除方案</h2>
+<table>
+<tr><th>项目</th><th>结论</th><th>原因</th></tr>
+<tr><td><code>rolazd/xiaoai-doubao</code></td><td class="t-danger">不适用</td><td>仅支持小米音箱 Pro（OH2P）+ 特定固件，依赖豆包实时语音与全双工刷机，与本机路线不同</td></tr>
+<tr><td>本地 KWS 自定义唤醒词</td><td class="t-warn">未验证</td><td>需要能与小爱同时读的录音通道（类似 <code>noop</code>），本机未确认；且常驻占用一整个 CPU 核</td></tr>
+</table>
+
+<h2 id="s15">15 · 参考项目</h2>
+<ul>
+<li><b>open-speaker-llm/xiaomi_ai_llm</b> — 本项目的基础：客户端分流逻辑、<code>sshen</code> 钩子思路、env 配置项、分区与引导文档</li>
+<li><b>coderzc/open-xiaoai-bridge</b>、<b>vv314/xiaoai-tts</b>、<b>miai crate</b> — <code>mediaplayer</code> 播放控制与 <code>mibrain ai_service {"tts":1,"nlp":1,"nlp_text":...}</code> 的调用格式</li>
+<li><b>dev.peterroe.me/embedded/xiaoai</b> — <code>mibrain text_to_speech</code> 的 save/play/volume 参数说明</li>
+<li><b>微软 EdgeTTS</b> — 端侧 <code>ettsc</code> 的协议与音色；Sec-MS-GEC v2 算法</li>
+<li><b>Agnes AI</b> — OpenAI 兼容、有免费额度的文本模型接口</li>
+</ul>
+
+<hr>
+<p class="small">本文记录的是对自有设备的改造实践，仅供技术参考，不构成对任何设备结果的保证。刷机、写分区、改系统服务都有变砖风险，请先完成可验证的备份再动手。</p>
+</main>
+</div>
+</body>
+</html>

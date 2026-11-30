@@ -1,0 +1,31 @@
+[package]
+name = "ettsc"
+version = "0.1.0"
+edition = "2021"
+license = "MIT AND LGPL-3.0-only"
+
+[[bin]]
+name = "ettsc"
+path = "src/main.rs"
+
+[dependencies]
+# 纯阻塞实现 + rustls（自带 webpki 根证书，不依赖系统 CA / SSL_CERT_FILE）。
+# 不用 tokio：该设备上 tokio 的 epoll reactor 不工作。
+tungstenite = { version = "0.21", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+sha2 = "0.10"
+getrandom = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+base64 = "0.22"
+# 端侧 mp3→PCM 解码（EdgeTTS 端点只给 mp3，设备无 ffmpeg）。ETTSC_PCM=1 时输出裸 PCM 供 aplay 连播。
+minimp3 = "0.5"
+
+[patch.crates-io]
+# Reviewed local buffer-only patch; see vendor/minimp3/README.md.
+minimp3 = { path = "vendor/minimp3" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1

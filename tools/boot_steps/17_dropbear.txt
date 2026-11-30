@@ -1,0 +1,1 @@
+mkdir -p /etc/dropbear /root/.ssh; cp /etc/dropbear/authorized_keys /root/.ssh/authorized_keys; chmod 700 /etc/dropbear /root/.ssh; chmod 600 /root/.ssh/authorized_keys; /mnt/usr/sbin/dropbear -F -E -R -p 22 > /tmp/db.log 2>&1 & sleep 3; ps | grep dropbear | grep -v grep; echo DROPBEAR_STARTED

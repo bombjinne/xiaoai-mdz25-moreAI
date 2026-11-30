@@ -1,0 +1,11 @@
+# /etc/rc.local —— 重刷 rootfs 时替换成这一版
+#
+# 这是 rootfs 里唯一需要固化的改动：一行钩子。
+# 所有实际逻辑都在可写的 /data/init.sh 里，以后改逻辑不用再刷固件。
+#
+# 挂载点：/etc/init.d/done 中执行 sh /etc/rc.local（S99done，最后一步）
+# 参考：open-xiaoai / xiaomi_ai_llm 的 data_init_native_first.sh
+
+[ -f /data/init.sh ] && sh /data/init.sh >/dev/null 2>&1 &
+
+exit 0

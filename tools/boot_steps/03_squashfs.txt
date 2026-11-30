@@ -1,0 +1,1 @@
+mkdir -p /mnt; mount -t squashfs /dev/mtdblock4 /mnt -o ro; echo SQ=$?

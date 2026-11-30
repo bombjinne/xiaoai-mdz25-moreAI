@@ -1,0 +1,35 @@
+#!/bin/sh
+# ============================================================
+# S45sshen —— 在 /etc/init.d/dropbear (START=50) 之前
+#   1) 把可写的 /data/dropbear/authorized_keys bind 到只读的 /etc/dropbear/authorized_keys
+#   2) 置 /tmp/ssh_en=1，让 dropbear 的启动判断通过
+# 公钥内嵌一份：即使 /data 被清空/换 rootfs，开机也能恢复登录
+# 使用前必须把下面的 KEY 换成你自己的公钥（ssh-keygen -t rsa -b 2048）
+# ============================================================
+
+KEY='ssh-rsa YOUR_PUBLIC_KEY_HERE your-comment'
+
+case "$1" in
+  stop) exit 0 ;;
+esac
+
+mkdir -p /data/dropbear 2>/dev/null
+chmod 700 /data/dropbear 2>/dev/null
+
+if [ ! -s /data/dropbear/authorized_keys ]; then
+    printf '%s\n' "$KEY" > /data/dropbear/authorized_keys
+    chmod 600 /data/dropbear/authorized_keys
+fi
+# 保证我们这条在（厂测公钥保留，公钥是并集，不冲突）
+grep -q 'xiaoai-s12a' /data/dropbear/authorized_keys 2>/dev/null || \
+    printf '%s\n' "$KEY" >> /data/dropbear/authorized_keys
+
+# host key 目录（dropbear 的 keygen 会自建，这里先备好目录）
+mkdir -p /data/etc/dropbear 2>/dev/null
+
+mkdir -p /etc/dropbear 2>/dev/null
+mount --bind /data/dropbear/authorized_keys /etc/dropbear/authorized_keys 2>/dev/null
+
+echo 1 > /tmp/ssh_en
+
+exit 0

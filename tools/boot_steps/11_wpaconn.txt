@@ -1,0 +1,1 @@
+/mnt/usr/sbin/wpa_supplicant -B -Dnl80211 -i wlan0 -c /tmp/thi.conf; sleep 6; /mnt/usr/sbin/iw dev wlan0 link | head -3

@@ -1,0 +1,46 @@
+#!/bin/sh
+# ============================================================
+# S97webui —— 开机拉起 Web 配置面板（端口 8080）
+# 静态文件在只读 rootfs 的 /www，配置与备份在 /data
+# 手动： /etc/init.d/webui start|stop|restart
+# ============================================================
+PORT=8080
+PIDF=/tmp/webui.pid
+
+stop_webui() {
+    if [ -f "$PIDF" ]; then
+        kill "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null
+        rm -f "$PIDF"
+    fi
+    # 兜底：按可执行名收一遍
+    for p in $(ps | grep 'busybox-web' | grep -v grep | awk '{print $1}'); do
+        kill "$p" 2>/dev/null
+    done
+}
+
+start_webui() {
+    [ -x /usr/bin/web_server.sh ] || return 0
+    [ -f /www/index.html ] || return 0
+    # 已在跑就不重复起
+    if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null; then
+        return 0
+    fi
+    WEBUI_PORT=$PORT /usr/bin/web_server.sh >/tmp/webui.log 2>&1 &
+    echo $! > "$PIDF"
+}
+
+case "$1" in
+  stop)
+    stop_webui
+    ;;
+  restart)
+    stop_webui
+    sleep 1
+    start_webui
+    ;;
+  *)
+    start_webui
+    ;;
+esac
+
+exit 0

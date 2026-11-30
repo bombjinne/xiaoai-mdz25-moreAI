@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B5BD6">
+<title>小爱智控中心 · MDZ-25-DA</title>
+<link rel="stylesheet" href="assets/style.css?v=20261129b">
+</head>
+<body>
+
+<!-- SVG 图标库（内联 symbols，全页复用） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1-2.96-3.08A2.5 2.5 0 0 1 2 14a2.5 2.5 0 0 1 2.5-2.5A2.5 2.5 0 0 1 5 7.5 2.5 2.5 0 0 1 7.5 5 2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 2.96-3.08A2.5 2.5 0 0 0 22 14a2.5 2.5 0 0 0-2.5-2.5A2.5 2.5 0 0 0 19 7.5 2.5 2.5 0 0 0 16.5 5 2.5 2.5 0 0 0 14.5 2z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.5 12.5 21 2M17 6l2.5 2.5M15 8l2.5 2.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.7M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 3.5-.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15a1 1 0 0 0 1.54.84l11.5-7.5a1 1 0 0 0 0-1.68L8.54 3.66A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M5 5.5v13a1 1 0 0 0 1.55.83l9-6.5a1 1 0 0 0 0-1.66l-9-6.5A1 1 0 0 0 5 5.5z"/><rect x="17" y="4" width="3" height="16" rx="1"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 5.5v13a1 1 0 0 1-1.55.83l-9-6.5a1 1 0 0 1 0-1.66l9-6.5A1 1 0 0 1 19 5.5z"/><rect x="4" y="4" width="3" height="16" rx="1"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M3.5 13a9 9 0 1 0 2.1-6.4L3 9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-hdd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="7" rx="2"/><rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 7.5h.01M6 16.5h.01"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10z"/><path d="M9 22v-8h6v8"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+</defs>
+</svg>
+
+<div class="app">
+  <!-- ========== 侧边栏 ========== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg><use href="#i-speaker"/></svg></div>
+      <div><div class="brand-name">小爱智控中心</div><div class="brand-sub">MDZ-25-DA · 改造版</div></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">控制台</div>
+      <button class="nav-item active" data-page="llm"><svg><use href="#i-brain"/></svg>大模型接入<span class="dot"></span></button>
+      <button class="nav-item" data-page="tts"><svg><use href="#i-mic"/></svg>语音播报<span class="dot"></span></button>
+      <button class="nav-item" data-page="music"><svg><use href="#i-music"/></svg>音乐中心<span class="dot"></span></button>
+      <button class="nav-item" data-page="genre"><svg><use href="#i-loop"/></svg>分类音乐<span class="dot"></span></button>
+      <button class="nav-item" data-page="chat"><svg><use href="#i-activity"/></svg>对话记录<span class="dot"></span></button>
+      <div class="nav-label">运维</div>
+      <button class="nav-item" data-page="system"><svg><use href="#i-gear"/></svg>系统状态<span class="dot"></span></button>
+      <button class="nav-item" data-page="backup"><svg><use href="#i-hdd"/></svg>分区备份<span class="dot"></span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="dev-chip" id="devChip"><span class="led"></span><span id="devChipText">正在检测设备…</span></div>
+    </div>
+  </aside>
+
+  <!-- ========== 主区域 ========== -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="topTitle">大模型接入</h1>
+        <div class="crumb">小爱智控中心 / <span id="topCrumb">大模型接入</span></div>
+      </div>
+      <div class="top-actions">
+        <div class="save-state" id="saveState"><svg><use href="#i-check"/></svg><span>所有更改已保存</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ========== 页签 1：大模型 ========== -->
+      <section class="page active" id="page-llm">
+        <div class="page-head">
+          <h2>大模型接入</h2>
+          <p>填写任意 OpenAI 兼容服务即可接管小爱的对话大脑。默认预置免费的 Agnes，也可切换 DeepSeek、智谱 GLM 或自建网关——换模型只改这里，不碰音箱系统。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico"><svg><use href="#i-server"/></svg></div>
+            <div><h3 class="card-t">服务配置</h3><p class="card-d">标准 OpenAI 三件套，非空时优先于项目内置后端。</p></div>
+            <span class="card-badge badge b-info"><svg><use href="#i-link"/></svg>OpenAI 兼容</span>
+          </div>
+
+          <div class="field">
+            <label>快捷预设</label>
+            <div class="chips" id="presetChips">
+              <button type="button" class="chip" data-preset="agnes"><span class="cdot"></span>Agnes 国内</button>
+              <button type="button" class="chip" data-preset="agnes-global"><span class="cdot"></span>Agnes 国际</button>
+              <button type="button" class="chip" data-preset="deepseek"><span class="cdot"></span>DeepSeek</button>
+              <button type="button" class="chip" data-preset="glm"><span class="cdot"></span>智谱 GLM</button>
+              <button type="button" class="chip" data-preset="custom"><span class="cdot"></span>自定义</button>
+            </div>
+            <div class="hint">点选后自动填入 Base URL 与模型名，Key 仍需你自己的。</div>
+          </div>
+
+          <div class="field">
+            <label for="LLM_API_BASE">API Base URL</label>
+            <div class="input-wrap"><input class="input mono" id="LLM_API_BASE" type="text" placeholder="https://api.agnes-ai.cn/v1" autocomplete="off"><span class="input-icon"><svg><use href="#i-link"/></svg></span></div>
+          </div>
+
+          <div class="field">
+            <label for="LLM_API_KEY">API Key</label>
+            <div class="input-wrap"><input class="input mono" id="LLM_API_KEY" type="password" placeholder="填写你的 API Key" autocomplete="new-password"><button type="button" class="input-icon" id="toggleKey" title="显示/隐藏"><svg><use href="#i-eye"/></svg></button></div>
+            <div class="hint">Key 只保存在音箱本机 /data/native_first.env，配置页仅局域网可访问。</div>
+          </div>
+
+          <div class="field">
+            <label for="LLM_MODEL">模型名称</label>
+            <input class="input mono" id="LLM_MODEL" type="text" placeholder="agnes-3.0-flash" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico coral"><svg><use href="#i-brain"/></svg></div>
+            <div><h3 class="card-t">助手人设 / 提示词</h3><p class="card-d">定义小爱的性格、说话方式和行为边界。默认是一份「家庭助手」人设，侧重陪伴孩子学习与正确引导。对应 <code style="font-size:11px">LLM_SYSTEM_PROMPT</code>。</p></div>
+            <span class="card-badge badge b-info"><svg><use href="#i-shield"/></svg>儿童友好</span>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px">
+              <label for="LLM_SYSTEM_PROMPT" style="margin:0">System Prompt</label>
+              <div class="btn-row" style="gap:6px">
+                <button type="button" class="btn btn-sm btn-tonal" id="btnPromptPresetFamily"><svg><use href="#i-shield"/></svg>家庭助手</button>
+                <button type="button" class="btn btn-sm btn-outline" id="btnPromptPresetSimple"><svg><use href="#i-speaker"/></svg>简洁语音</button>
+              </div>
+            </div>
+            <textarea class="input" id="LLM_SYSTEM_PROMPT" rows="12" style="height:auto;padding:12px 13px;line-height:1.65;resize:vertical" spellcheck="false" placeholder="定义助手的角色与行为…"></textarea>
+            <div class="hint">支持多段文字。建议保留末尾关于安全的约束——涉及隐私、危险内容时引导孩子告诉家长。</div>
+          </div>
+          <div class="stat" style="background:var(--surface-2);border:1px solid var(--border)">
+            <div class="k"><svg><use href="#i-list"/></svg>当前字数</div>
+            <div class="v sm" id="promptCount">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico mint"><svg><use href="#i-mic"/></svg></div>
+            <div><h3 class="card-t">唤醒与路由策略</h3><p class="card-d">决定喊"小爱同学"之后，由小爱原生回答还是交给大模型。</p></div>
+            <span class="card-badge badge b-info"><svg><use href="#i-info"/></svg>唤醒词固定</span>
+          </div>
+
+          <div class="note" style="margin:0 0 14px"><svg><use href="#i-info"/></svg><div><b>先说清一个边界：</b>物理唤醒词"小爱同学"由小米固件决定，无法改成别的词。这里配置的是<b>唤醒之后谁回答</b>——项目通过接管唤醒事件实现分流，不修改固件唤醒词。</div></div>
+
+          <div class="field">
+            <label>回答路由模式</label>
+            <div class="opt-grid" id="routeOpts">
+              <label class="opt selected" data-value="hybrid">
+                <input type="radio" name="wakeRoute" value="hybrid" checked>
+                <span class="opt-ico"><svg><use href="#i-loop"/></svg></span>
+                <span class="opt-body"><span class="opt-t">智能分流 <span class="rec-tag">推荐</span></span><span class="opt-d">小爱能答的（家电/天气/时间）走小爱；答不上来或点名时转大模型。</span></span>
+                <span class="opt-check"></span>
+              </label>
+              <label class="opt" data-value="native">
+                <input type="radio" name="wakeRoute" value="native">
+                <span class="opt-ico"><svg><use href="#i-speaker"/></svg></span>
+                <span class="opt-body"><span class="opt-t">只走小爱</span><span class="opt-d">唤醒后一律小爱原生回答，答不上来也不调用大模型。等于临时停用大模型。</span></span>
+                <span class="opt-check"></span>
+              </label>
+              <label class="opt" data-value="ondemand">
+                <input type="radio" name="wakeRoute" value="ondemand">
+                <span class="opt-ico"><svg><use href="#i-bolt"/></svg></span>
+                <span class="opt-body"><span class="opt-t">点名才转</span><span class="opt-d">小爱答不上来也不自动转；只有说出下面的点名词才交给大模型。</span></span>
+                <span class="opt-check"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" id="wakeWordField">
+            <label for="DIRECT_LLM_QUERY_PATTERNS">大模型点名词</label>
+            <input class="input mono" id="DIRECT_LLM_QUERY_PATTERNS" type="text" placeholder="问问大模型|问小智|让大脑" autocomplete="off">
+            <div class="hint">喊"小爱同学，<b>问问大模型</b> 今天天气"即转大模型。多个词用 <code>|</code> 分隔（正则写法）。默认项目识别"DeepSeek"，填中文名后按你的词触发。<b>「只走小爱」模式下此项不生效。</b></div>
+          </div>
+
+          <div class="stat" style="background:var(--surface-2);border:1px solid var(--border)">
+            <div class="k"><svg><use href="#i-info"/></svg>当前行为</div>
+            <div class="v sm" id="routeSummary" style="font-size:12.5px;line-height:1.6">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico sky"><svg><use href="#i-bolt"/></svg></div>
+            <div><h3 class="card-t">高级选项</h3><p class="card-d">保持默认即可，除非你清楚用途。</p></div>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><div class="t">LLM 联网搜索</div><div class="d">让模型访问互联网获取实时信息。注意：项目实现中此开关仅对 DeepSeek 后端生效，Agnes 下无效果。</div></div>
+            <label class="switch"><input type="checkbox" id="LLM_WEB_SEARCH"><span class="track"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><div class="t">空闲时自动生效</div><div class="d">保存后等待当前对话结束再重启客户端，不打断正在进行的对话。</div></div>
+            <label class="switch"><input type="checkbox" id="AUTO_RESTART" checked><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="note warn"><svg><use href="#i-shield"/></svg><div><b>安全提醒：</b>此页面能修改 API Key，请仅在局域网访问，不要做端口映射或暴露公网。首次配置建议改掉默认口令。</div></div>
+
+        <div class="action-bar">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnSaveLLM"><svg><use href="#i-save"/></svg>保存配置</button>
+            <button class="btn btn-outline" id="btnTestLLM"><svg><use href="#i-bolt"/></svg>测试连接</button>
+          </div>
+          <span class="note-txt">保存后对话客户端自动重启</span>
+        </div>
+      </section>
+
+      <!-- ========== 页签 2：TTS ========== -->
+      <section class="page" id="page-tts">
+        <div class="page-head">
+          <h2>语音播报</h2>
+          <p>选择小爱回答时用什么声音。三种方案各有取舍，随时可切换——觉得不好用就换一档，不用改代码。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico coral"><svg><use href="#i-volume"/></svg></div>
+            <div><h3 class="card-t">播报引擎</h3><p class="card-d">三档互斥，选择后立即生效。</p></div>
+          </div>
+          <div class="opt-grid" id="ttsOpts">
+            <label class="opt selected" data-value="native">
+              <input type="radio" name="ttsEngine" value="native" checked>
+              <span class="opt-ico"><svg><use href="#i-speaker"/></svg></span>
+              <span class="opt-body"><span class="opt-t">小爱原生 <span class="rec-tag">推荐先用</span></span><span class="opt-d">走小米云端、就是小爱原来的声音。零部署，无需任何电脑。</span></span>
+              <span class="opt-check"></span>
+            </label>
+            <label class="opt" data-value="device">
+              <input type="radio" name="ttsEngine" value="device">
+              <span class="opt-ico"><svg><use href="#i-chip"/></svg></span>
+              <span class="opt-body"><span class="opt-t">设备端 ettsc</span><span class="opt-d">音箱本地 EdgeTTS，需先编译二进制上传。不依赖电脑常驻。</span></span>
+              <span class="opt-check"></span>
+            </label>
+            <label class="opt" data-value="server">
+              <input type="radio" name="ttsEngine" value="server">
+              <span class="opt-ico"><svg><use href="#i-cloud"/></svg></span>
+              <span class="opt-body"><span class="opt-t">服务端 FastAPI</span><span class="opt-d">跑在电脑/NAS 上的服务，音色最多，但需要一台机器常驻。</span></span>
+              <span class="opt-check"></span>
+            </label>
+          </div>
+
+          <div class="reveal" id="ttsReveal">
+            <div class="row">
+              <div class="field"><label for="DEVICE_TTS_VOICE">音色</label>
+                <select class="select" id="DEVICE_TTS_VOICE">
+                  <option value="zh-CN-YunjianNeural">云健 · 男声（默认）</option>
+                  <option value="zh-CN-XiaoxiaoNeural">晓晓 · 女声</option>
+                  <option value="zh-CN-YunxiNeural">云希 · 男声</option>
+                  <option value="zh-CN-XiaoyiNeural">晓伊 · 女声</option>
+                  <option value="zh-CN-liaoning-XiaobeiNeural">晓北 · 东北话</option>
+                </select>
+              </div>
+              <div class="field"><label for="DEVICE_TTS_GEC_VERSION">文本规范版本</label>
+                <select class="select" id="DEVICE_TTS_GEC_VERSION">
+                  <option value="2-143.0.3650.75">v2（新版 ettsc）</option>
+                  <option value="1-143.0.3650.75">v1（兼容旧二进制）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" id="ttsServerField" style="display:none"><label for="TTS_SERVER">TTS 服务地址</label>
+              <input class="input mono" id="TTS_SERVER" type="text" placeholder="http://192.168.1.10:8080">
+              <div class="hint">仅「服务端 FastAPI」档需要填写。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico mint"><svg><use href="#i-shield"/></svg></div>
+            <div><h3 class="card-t">兜底策略</h3><p class="card-d">任何一档出问题时，保证小爱仍能出声。</p></div>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><div class="t">原生音色兜底</div><div class="d">主 TTS 失败时自动交还原生小爱朗读。强烈建议保持开启。</div></div>
+            <label class="switch"><input type="checkbox" id="TTS_FALLBACK_NATIVE" checked><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico coral"><svg><use href="#i-stop"/></svg></div>
+            <div><h3 class="card-t">语音打断</h3><p class="card-d">大模型播报时，喊「闭嘴/别说了」让它立刻停。</p></div>
+            <span class="card-badge badge b-info" id="interruptBadge">守卫未部署</span>
+          </div>
+
+          <div class="note warn" style="margin:0 0 14px"><svg><use href="#i-info"/></svg><div><b>工作原理与边界：</b>项目本身不支持打断大模型播报。本守卫监听原生对话日志——播报中你喊「小爱同学，闭嘴」会产生一条新的识别文本，守卫抓到停止词后立即掐掉播放。<b>需先部署 <code>interrupt_guard.sh</code> 到音箱并开机自启</b>；它只认停止词，不会误伤播报中的家电控制指令。</div></div>
+
+          <div class="switch-row">
+            <div class="switch-info"><div class="t">启用语音打断</div><div class="d">关闭后守卫不生效；开启需保证下方关键词与日志配置已保存。</div></div>
+            <label class="switch"><input type="checkbox" id="INTERRUPT_ENABLED" checked><span class="track"></span></label>
+          </div>
+
+          <div class="field" style="margin-top:14px"><label for="INTERRUPT_KEYWORDS">停止关键词（用 | 分隔）</label>
+            <input class="input" id="INTERRUPT_KEYWORDS" type="text" placeholder="闭嘴|别说了|停止|停一下">
+            <div class="hint">命中任意一个词即停止播报。中文词会自动转成日志里的 \uXXXX 形式双重匹配。</div>
+          </div>
+
+          <div class="reveal" id="interruptReveal">
+            <div class="row">
+              <div class="field"><label for="INTERRUPT_LOG">监听日志路径</label>
+                <input class="input mono" id="INTERRUPT_LOG" type="text" placeholder="留空自动探测">
+                <div class="hint">含 ASR 识别文本的日志；留空则按常见路径自动探测。</div>
+              </div>
+              <div class="field"><label for="INTERRUPT_BUSY_FILE">播报中标记文件</label>
+                <input class="input mono" id="INTERRUPT_BUSY_FILE" type="text" placeholder="/data/.llm_busy">
+                <div class="hint">守卫据此判断「正在播报」，避免误停原生对话。</div>
+              </div>
+            </div>
+            <div class="switch-row" style="padding-left:0;padding-right:0">
+              <div class="switch-info"><div class="t">调试日志</div><div class="d">记录每条命中/忽略及停止动作，排障用。</div></div>
+              <label class="switch"><input type="checkbox" id="INTERRUPT_DEBUG"><span class="track"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px"><label for="ttsTestText">试听文本（可选）</label>
+          <input class="input" id="ttsTestText" type="text" placeholder="留空则用默认一句；试听会走上面选中的引擎与音色">
+          <div class="hint">「小爱原生」档的音色由小米云端决定，与这里选的音色无关；只有「设备端 ettsc」「服务端 FastAPI」才会用你选的音色。</div>
+        </div>
+
+        <div class="action-bar">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnSaveTTS"><svg><use href="#i-save"/></svg>保存配置</button>
+            <button class="btn btn-tonal" id="btnTestTTS"><svg><use href="#i-volume"/></svg>试听一句</button>
+          </div>
+          <span class="note-txt">试听会按当前选中的引擎与音色执行</span>
+        </div>
+      </section>
+
+      <!-- ========== 页签 3：音乐 ========== -->
+      <section class="page" id="page-music">
+        <div class="page-head">
+          <h2>音乐中心</h2>
+          <p>两条音源线路按优先级自动降级，也可手动锁定。支持搜索、整列表连续播放（适合儿歌循环）、播放控制，失败自动退回小爱原生曲库。</p>
+        </div>
+
+        <!-- 播放器 -->
+        <div class="player">
+          <div class="pl-top">
+            <div class="pl-art"><svg><use href="#i-music"/></svg></div>
+            <div class="pl-meta">
+              <div class="pl-label">正在播放</div>
+              <div class="pl-song" id="plSong">尚未播放</div>
+              <div class="pl-artist" id="plArtist">搜索歌曲或在下方选择</div>
+            </div>
+            <span class="pl-src" id="plSrc">待机</span>
+          </div>
+          <div class="pl-ctrl">
+            <button class="pl-btn" id="btnPrev" title="上一首"><svg><use href="#i-prev"/></svg></button>
+            <button class="pl-btn main" id="btnPlayToggle" title="播放"><svg><use href="#i-play"/></svg></button>
+            <button class="pl-btn" id="btnNext" title="下一首"><svg><use href="#i-next"/></svg></button>
+            <button class="pl-btn" id="btnStop" title="停止"><svg><use href="#i-stop"/></svg></button>
+            <button class="pl-btn" id="btnFallback" title="交还原生小爱"><svg><use href="#i-undo"/></svg></button>
+          </div>
+          <div class="pl-progress">
+            <span class="pl-time" id="plPos">0:00</span>
+            <input type="range" class="pl-prog-slider" id="progSlider" min="0" max="1000" value="0" title="拖动调整播放位置">
+            <span class="pl-time" id="plDur">0:00</span>
+          </div>
+          <div class="pl-vol">
+            <svg class="pl-vol-ico"><use href="#i-volume"/></svg>
+            <input type="range" class="pl-vol-slider" id="volSlider" min="0" max="100" step="5" value="25" title="拖动调节音箱音量（与手机 App 同步）">
+            <span class="pl-vol-val" id="volVal">25%</span>
+          </div>
+        </div>
+
+        <!-- 当前播放列表 -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-hd">
+            <div class="card-ico"><svg><use href="#i-loop"/></svg></div>
+            <div><h3 class="card-t">播放列表</h3><p class="card-d" id="queueInfo">当前队列 · 点任意一首跳转</p></div>
+            <button class="btn btn-icon btn-tonal btn-sm" id="btnRefreshQueue" title="刷新队列"><svg><use href="#i-refresh"/></svg></button>
+          </div>
+          <div class="queue-list" id="queueList"><div class="empty">暂无队列，先搜索或选分类播放</div></div>
+        </div>
+
+        <!-- 音源策略 -->
+        <div class="card" style="margin-top:18px">
+          <div class="card-hd">
+            <div class="card-ico"><svg><use href="#i-loop"/></svg></div>
+            <div><h3 class="card-t">音源策略</h3><p class="card-d">自动模式先试酷我，搜不到或直链失效再交还原生。</p></div>
+            <span class="card-badge badge b-ok" id="sourceBadge"><svg><use href="#i-check"/></svg>自动降级</span>
+          </div>
+          <div class="opt-grid" id="sourceOpts">
+            <label class="opt selected" data-value="auto">
+              <input type="radio" name="musicSource" value="auto" checked>
+              <span class="opt-ico"><svg><use href="#i-loop"/></svg></span>
+              <span class="opt-body"><span class="opt-t">自动降级 <span class="rec-tag">推荐</span></span><span class="opt-d">酷我 → 小爱内置，逐条尝试。</span></span>
+              <span class="opt-check"></span>
+            </label>
+            <label class="opt" data-value="kuwo">
+              <input type="radio" name="musicSource" value="kuwo">
+              <span class="opt-ico"><svg><use href="#i-music"/></svg></span>
+              <span class="opt-body"><span class="opt-t">酷我音乐</span><span class="opt-d">免登录免签名，正版曲库最全，周杰伦等独家都在。</span></span>
+              <span class="opt-check"></span>
+            </label>
+            <label class="opt" data-value="native">
+              <input type="radio" name="musicSource" value="native">
+              <span class="opt-ico"><svg><use href="#i-speaker"/></svg></span>
+              <span class="opt-body"><span class="opt-t">小爱内置</span><span class="opt-d">直接把指令交给原生小爱，用小米曲库播放。</span></span>
+              <span class="opt-check"></span>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:16px">
+            <div class="field"><label for="PLAYER_TYPE">播放器 type 参数</label>
+              <select class="select" id="PLAYER_TYPE"><option value="1">1 · 可播放/停止（默认）</option><option value="3">3 · 完整暂停控制（部分机型）</option></select>
+              <div class="hint">MDZ-25-DA 需实机测试；暂停后无法继续时改选 3。</div>
+            </div>
+            <div class="field"><label for="SEARCH_LIMIT">播放列表长度</label>
+              <input class="input" id="SEARCH_LIMIT" type="number" min="1" max="50" value="50">
+              <div class="hint">每次搜索拉取的歌曲数，用于连续播放。</div>
+            </div>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><div class="t">失败自动回退原生播放</div><div class="d">搜索失败、直链 404、灰色歌曲时，自动交给小爱原生曲库播放，用户几乎无感。</div></div>
+            <label class="switch"><input type="checkbox" id="MUSIC_FALLBACK" checked><span class="track"></span></label>
+          </div>
+        </div>
+
+        <!-- 搜索播放 -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico coral"><svg><use href="#i-search"/></svg></div>
+            <div><h3 class="card-t">搜索与播放</h3><p class="card-d">搜到后点任意歌曲即可播放。</p></div>
+          </div>
+          <div class="search-bar">
+            <input class="input" id="searchKw" type="text" placeholder="输入歌名或歌手，例如：儿歌、晴天、周杰伦" onkeydown="if(event.key==='Enter')doSearch()">
+            <button class="btn btn-primary" id="btnSearch"><svg><use href="#i-search"/></svg>搜索</button>
+          </div>
+          <div class="song-list" id="songList">
+            <div class="empty"><svg><use href="#i-music"/></svg><div>搜索后这里会显示歌曲列表</div></div>
+          </div>
+        </div>
+
+        <!-- 连续播放 -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico mint"><svg><use href="#i-loop"/></svg></div>
+            <div><h3 class="card-t">整列表连续播放</h3><p class="card-d">输入一个关键词，自动排队整批歌曲轮流播放，坏链自动跳过。适合「儿歌」这类场景一直播下去。</p></div>
+          </div>
+          <div class="loop-box">
+            <div class="field"><label for="loopKw">播放关键词</label><input class="input" id="loopKw" type="text" placeholder="例如：儿歌" value="儿歌"></div>
+            <div class="field" style="flex:0 0 auto"><label>循环模式</label>
+              <label class="switch" style="margin-top:9px"><input type="checkbox" id="loopEnable" checked><span class="track"></span></label>
+            </div>
+            <button class="btn btn-primary" id="btnPlaylist"><svg><use href="#i-play"/></svg>开始连播</button>
+            <button class="btn btn-outline" id="btnProbe"><svg><use href="#i-activity"/></svg>音源自检</button>
+          </div>
+          <div class="note" style="margin-top:16px"><svg><use href="#i-info"/></svg><div>连播任务在音箱后台运行，关掉网页也不影响。停止请用播放器上的 <b>停止</b> 按钮。</div></div>
+        </div>
+
+        <div class="action-bar">
+          <div class="btn-row"><button class="btn btn-primary" id="btnSaveMusic"><svg><use href="#i-save"/></svg>保存音源配置</button></div>
+          <span class="note-txt">音乐脚本独立运行，改配置无需重启对话</span>
+        </div>
+      </section>
+
+      <!-- ========== 页签 4：系统 ========== -->
+      <!-- ========== 页签：对话记录 ========== -->
+      <section class="page" id="page-genre">
+        <div class="page-head">
+          <h2>分类音乐</h2>
+          <p>点一下直接在音箱上播放。<b>榜单</b>走酷我正版曲库（免登录、免 Cookie，周杰伦等独家都在）；<b>风格 / 场景</b>按关键词检索。连续 3 首不可播会自动停下，不会疯狂切歌。</p>
+        </div>
+        <div id="genreGroups"></div>
+        <div class="card" style="margin-top:18px">
+          <div class="card-hd">
+            <div class="card-ico"><svg><use href="#i-activity"/></svg></div>
+            <div><h3 class="card-t">上次操作</h3><p class="card-d" id="genreHint">还没有播放过分类</p></div>
+            <button class="btn btn-tonal" id="btnGenreStop"><svg><use href="#i-stop"/></svg>停止播放</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-chat">
+        <div class="page-head">
+          <h2>对话记录</h2>
+          <p>以聊天形式还原你和音箱的最近对话：右侧是你说的，左侧是小爱的回答（取自原生命令流里的语音播报文本）。设备重启后 /tmp 下的日志会清空。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico sky"><svg><use href="#i-activity"/></svg></div>
+            <div><h3 class="card-t">最近对话</h3><p class="card-d">微信式气泡展示，自动标注引擎来源。</p></div>
+            <span class="card-badge"><button class="btn btn-icon btn-tonal btn-sm" id="btnRefreshChat" title="刷新"><svg><use href="#i-refresh"/></svg></button></span>
+          </div>
+          <div class="btn-row" style="margin-bottom:14px">
+            <button class="btn btn-sm btn-tonal" id="btnChatAll">全部</button>
+            <button class="btn btn-sm btn-tonal" id="btnChatNative">只看小爱原生</button>
+            <button class="btn btn-sm btn-tonal" id="btnChatLLM">只看大模型</button>
+            <button class="btn btn-sm btn-tonal" id="btnChatRaw"><svg><use href="#i-list"/></svg>原始日志</button>
+          </div>
+          <div class="note" id="chatNote" style="margin:0 0 14px;display:none"><svg><use href="#i-info"/></svg><div id="chatNoteText"></div></div>
+          <div id="chatList"><div class="empty">点右上角刷新读取最近对话</div></div>
+          <div class="log-box" id="chatRaw" style="margin-top:16px;display:none">点击「原始日志」加载…</div>
+        </div>
+      </section>
+
+      <!-- ========== 页签：系统状态 ========== -->
+      <section class="page" id="page-system">
+        <div class="page-head">
+          <h2>系统状态</h2>
+          <p>查看音箱上各服务的运行情况、当前配置摘要与启动分区，并执行日常运维操作。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico mint"><svg><use href="#i-activity"/></svg></div>
+            <div><h3 class="card-t">服务运行状态</h3><p class="card-d">实时从音箱读取。</p></div>
+            <span class="card-badge"><button class="btn btn-icon btn-tonal btn-sm" id="btnRefreshStatus" title="刷新"><svg><use href="#i-refresh"/></svg></button></span>
+          </div>
+          <div class="stat-grid" id="statGrid">
+            <div class="stat"><div class="k"><svg><use href="#i-wifi"/></svg>Web 服务</div><div class="v" id="stWeb">检测中</div><div class="sub">BusyBox httpd</div></div>
+            <div class="stat"><div class="k"><svg><use href="#i-brain"/></svg>对话客户端</div><div class="v" id="stClient">检测中</div><div class="sub">native_first_client</div></div>
+            <div class="stat"><div class="k"><svg><use href="#i-music"/></svg>音乐脚本</div><div class="v" id="stMusic">—</div><div class="sub">当前队列</div></div>
+            <div class="stat"><div class="k"><svg><use href="#i-hdd"/></svg>启动分区</div><div class="v sm" id="stBoot">—</div><div class="sub">system0 / system1</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico sky"><svg><use href="#i-chip"/></svg></div>
+            <div><h3 class="card-t">设备资源</h3><p class="card-d">CPU / 内存 / 存储实时占用与系统信息。</p></div>
+            <span class="card-badge"><button class="btn btn-icon btn-tonal btn-sm" id="btnRefreshInfo" title="刷新资源"><svg><use href="#i-refresh"/></svg></button></span>
+          </div>
+          <div class="stat-grid">
+            <div class="metric">
+              <div class="mh"><span class="lbl"><svg><use href="#i-bolt"/></svg>CPU 占用</span><span class="val" id="mCpu">—<small>%</small></span></div>
+              <div class="track-bar"><i id="mCpuBar"></i></div>
+              <div class="mfoot" id="mLoad">负载 —</div>
+            </div>
+            <div class="metric">
+              <div class="mh"><span class="lbl"><svg><use href="#i-activity"/></svg>内存</span><span class="val" id="mMem">—<small>%</small></span></div>
+              <div class="track-bar"><i id="mMemBar"></i></div>
+              <div class="mfoot" id="mMemFoot">—</div>
+            </div>
+            <div class="metric">
+              <div class="mh"><span class="lbl"><svg><use href="#i-hdd"/></svg>/data 存储</span><span class="val" id="mDisk">—<small>%</small></span></div>
+              <div class="track-bar"><i id="mDiskBar"></i></div>
+              <div class="mfoot" id="mDiskFoot">—</div>
+            </div>
+          </div>
+          <div class="sysinfo-grid" id="sysInfoGrid" style="margin-top:16px">
+            <div><span>内核</span><span id="siKernel">—</span></div>
+            <div><span>架构</span><span id="siArch">—</span></div>
+            <div><span>运行时间</span><span id="siUptime">—</span></div>
+            <div><span>CPU 温度</span><span id="siTemp">—</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico"><svg><use href="#i-list"/></svg></div>
+            <div><h3 class="card-t">当前配置摘要</h3><p class="card-d">API Key 已脱敏显示。</p></div>
+          </div>
+          <table class="kv"><tbody id="configSummary">
+            <tr><td>大模型地址</td><td id="sumBase">—</td></tr>
+            <tr><td>模型</td><td id="sumModel">—</td></tr>
+            <tr><td>API Key</td><td id="sumKey">—</td></tr>
+            <tr><td>TTS 引擎</td><td id="sumTTS">—</td></tr>
+            <tr><td>音乐音源</td><td id="sumMusic">—</td></tr>
+          </tbody></table>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico coral"><svg><use href="#i-bolt"/></svg></div>
+            <div><h3 class="card-t">运维操作</h3><p class="card-d">重启客户端后配置生效；日志用于排查问题。</p></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnRestartClient"><svg><use href="#i-refresh"/></svg>重启对话客户端</button>
+            <button class="btn btn-outline" id="btnCleanCache"><svg><use href="#i-bolt"/></svg>清理缓存</button>
+            <button class="btn btn-outline" id="btnReloadLog"><svg><use href="#i-list"/></svg>查看日志</button>
+            <button class="btn btn-outline" id="btnDownloadCfg"><svg><use href="#i-save"/></svg>导出配置</button>
+          </div>
+          <div class="log-box" id="logBox" style="margin-top:16px;display:none">点击「查看日志」加载最近 30 行…</div>
+        </div>
+
+        <div class="note warn"><svg><use href="#i-alert"/></svg><div><b>修改有风险：</b>本页所有配置写入 <code>/data</code> 分区，不触碰系统分区。system1 保持原厂，出问题可通过串口切回 boot1 恢复。切勿接受小米 OTA 升级。</div></div>
+      </section>
+
+      <!-- ========== 页签 5：分区备份 ========== -->
+      <section class="page" id="page-backup">
+        <div class="page-head">
+          <h2>分区备份与恢复</h2>
+          <p>把音箱的 MTD 分区<b>直接下载到电脑存档</b>（流式直传，不占设备空间）；恢复时从电脑选上传镜像。这是变砖后的救命稻草——<b>动手改系统前请先做一次完整备份</b>。</p>
+        </div>
+
+        <div class="note warn"><svg><use href="#i-alert"/></svg><div><b>高危操作，务必读懂：</b>恢复分区可能让音箱变砖。本页严格遵守安全底线——<b>禁止写当前正在运行的系统分区</b>，只能恢复到另一套（备用）系统；恢复前需用串口或 SSH 切到能正常启动的系统。动手前请备好 CH340 串口线作为最后救援通道。</div></div>
+
+        <div class="stat-grid" style="margin-bottom:18px">
+          <div class="stat"><div class="k"><svg><use href="#i-hdd"/></svg>当前运行系统</div><div class="v sm" id="bkRoot">检测中</div><div class="sub">禁止恢复此分区</div></div>
+          <div class="stat"><div class="k"><svg><use href="#i-hdd"/></svg>/data 剩余空间</div><div class="v" id="bkFree">—</div><div class="sub">设备端备份空间（/tmp <span id="bkTmpFree">—</span>）</div></div>
+          <div class="stat"><div class="k"><svg><use href="#i-chip"/></svg>备份工具</div><div class="v sm" id="bkTools">—</div><div class="sub">nanddump / mtd</div></div>
+          <div class="stat"><div class="k"><svg><use href="#i-chip"/></svg>坏块计数</div><div class="v sm" id="bkBadTime">—</div><div class="sub">内核 BBT 缓存，刷新不重扫</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico"><svg><use href="#i-hdd"/></svg></div>
+            <div><h3 class="card-t">MTD 分区</h3><p class="card-d">点右侧「下载」直接存到电脑（32MB 系统分区也能下）；勾选后可批量下载。坏块数来自内核坏块表缓存，不扫描 NAND。</p></div>
+            <span class="card-badge"><button class="btn btn-tonal btn-sm" id="btnRescanBad" title="重新读取坏块计数（内核 BBT，不扫描 NAND）">重扫坏块</button> <button class="btn btn-icon btn-tonal btn-sm" id="btnRefreshBackup" title="刷新"><svg><use href="#i-refresh"/></svg></button></span>
+          </div>
+          <div class="part-list" id="partList"><div class="empty">检测中…</div></div>
+          <div class="action-bar">
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnDownloadSel"><svg><use href="#i-save"/></svg>下载所选到电脑</button>
+            </div>
+            <span class="note-txt">下载直传、不占设备空间，不受 /data 容量限制</span>
+          </div>
+          <div class="log-box" id="bkProgress" style="margin-top:14px;display:none"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico mint"><svg><use href="#i-save"/></svg></div>
+            <div><h3 class="card-t">设备上的备份文件</h3><p class="card-d">历史备份可从这里下载。<b>推荐用上方「下载所选到电脑」直接存档</b>，不占设备空间。</p></div>
+          </div>
+          <div class="song-list" id="backupList"><div class="empty">暂无备份</div></div>
+          <div class="note" style="margin-top:14px"><svg><use href="#i-info"/></svg><div>下载方式：点下载链接若浏览器无法打开，可在电脑用 <code>scp root@音箱IP:/data/backup/文件名 .</code> 拉取。<code>/data</code> 备份可能含密钥，<b>请妥善保管下载的镜像</b>。</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-ico coral"><svg><use href="#i-undo"/></svg></div>
+            <div><h3 class="card-t">从备份恢复</h3><p class="card-d">只能用备份恢复<b>备用</b>分区，恢复后切到该系统验证成功，才算完成。</p></div>
+            <span class="card-badge badge b-err"><svg><use href="#i-alert"/></svg>极高风险</span>
+          </div>
+          <div class="row">
+            <div class="field"><label>从电脑选择镜像文件</label>
+              <input class="input" type="file" id="restoreUpload" accept=".img,.bin" style="padding:8px">
+              <div class="hint">选好文件后点「上传镜像」，校验 MD5 一致后再填下面的确认名。镜像存到 <code>/tmp/xiaoai_upload</code>（121MB 内存盘，放得下 32MB 系统镜像）；<b>设备重启会丢失，请尽快恢复</b>。</div>
+              <div id="uploadResult" style="margin-top:8px;display:none">
+                <div class="note ok" style="margin:0"><svg><use href="#i-check"/></svg><div>
+                  <b>上传完成</b> · <span id="upFileName"></span> · <span id="upFileSize"></span><br>
+                  <span style="font-size:12px">MD5：<code id="upFileMd5" style="word-break:break-all"></code></span><br>
+                  <span class="small" style="font-size:11.5px;color:var(--muted)">请在电脑执行 <code>certutil -hashfile 文件名 MD5</code>（Windows）或 <code>md5sum 文件名</code>（Linux/Mac）核对，一致才能恢复。上传已按 Content-Length 校验完整性，截断会被拒绝。</span>
+                </div></div>
+              </div>
+            </div>
+            <div class="field"><label>恢复到（只能选备用系统）</label>
+              <select class="select" id="restoreTarget"></select>
+            </div>
+          </div>
+          <div class="field"><label for="restoreConfirm">二次确认 — 输入目标分区名 <span id="confirmHint" style="color:var(--danger)"></span></label>
+            <input class="input mono" id="restoreConfirm" type="text" placeholder="手动输入目标分区名，例如 system1" autocomplete="off">
+            <div class="hint">这是防止误刷的最后一道闸门，必须与上面选择的目标一致。</div>
+          </div>
+          <div class="action-bar">
+            <button class="btn btn-tonal" id="btnUploadImg"><svg><use href="#i-save"/></svg>上传镜像</button>
+            <button class="btn btn-coral" id="btnRestore"><svg><use href="#i-alert"/></svg>我已知晓风险，开始恢复</button>
+          </div>
+          <div class="note warn" style="margin-top:14px"><svg><use href="#i-alert"/></svg><div><b>恢复流程：</b>① 上传镜像并核对 MD5 → ② 从能正常启动的系统操作 → ③ 只写备用分区（如当前 system0 则写 system1）→ ④ 系统用 <code>mtd -f write</code> 应对坏块并校验 → ⑤ 切到刚恢复的系统，确认 SSH 与语音正常 → ⑥ 失败则用 CH340 串口切回。切勿在恢复过程中断电。</div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="assets/app.js?v=20261129b"></script>
+</body>
+</html>

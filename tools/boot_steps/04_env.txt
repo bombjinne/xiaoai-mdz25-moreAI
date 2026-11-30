@@ -1,0 +1,1 @@
+export LD_LIBRARY_PATH=/mnt/lib:/mnt/usr/lib; export PATH=/mnt/sbin:/mnt/usr/sbin:/mnt/bin:/mnt/usr/bin:$PATH; echo ENV_OK
